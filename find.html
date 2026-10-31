@@ -52,6 +52,9 @@
     }
     video { width: 100%; display: block; background: #111; }
     figcaption { padding: 0.4rem 0.55rem; font-size: 0.8rem; color: var(--muted); }
+    ol.trace { background: var(--card); border: 1px solid var(--line); padding: 0.7rem 0.7rem 0.7rem 1.8rem; margin: 0 0 0.85rem; }
+    ol.trace li { margin: 0.35rem 0; }
+    code { font-size: 0.86em; }
   </style>
 </head>
 <body>
@@ -94,6 +97,16 @@
       <tr><td>QA</td><td>Where is the spoon?</td><td class="ok">drawer B</td></tr>
     </tbody>
   </table>
+
+  <h2>推論過程（seed 5）</h2>
+  <ol class="trace">
+    <li><strong>Q</strong> 質問は <code>Where is the spoon?</code>。場所は渡されていないので、見える収納を順に開ける。</li>
+    <li><strong>AP</strong> 閉じた引き出し A と B を見た。中は見えないので、まだ分からない。</li>
+    <li><strong>IP</strong> A を開けた。中身はフォークとナイフ。スプーンはないので閉じて次へ。</li>
+    <li><strong>IP</strong> B を開けた。中身はスプーンと泡立て器。</li>
+    <li><strong>QA</strong> スプーンは drawer B。探索を止める。</li>
+  </ol>
+  <p class="muted">中身の判定だけシミュレータの物体名（特権情報）を使っている。カメラ画像からの認識ではない。</p>
 
   <h2>動画</h2>
   <figure>
