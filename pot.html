@@ -105,6 +105,22 @@
     .verdict.ts-ok { color: var(--ok); border-color: #9cc9b3; background: #e7f4ec; }
     .verdict.ts-bad { color: var(--bad); border-color: #d4b0b0; background: #f6ecec; }
     .verdict.note { color: var(--muted); }
+    .shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin: 0 0 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .shots { grid-template-columns: 1fr; }
+    }
+    figure.shot {
+      margin: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    figure.shot img { width: 100%; display: block; background: #111; }
+    figcaption { padding: 0.4rem 0.55rem; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -112,7 +128,7 @@
   <h1>CoveredPotPutAway</h1>
   <p class="lead">
     依頼文は全シナリオで同じ。中身も行き先も書いていない。
-    シミュレーション動画はまだないので、上から見た配置と動きで正解／失敗を示す。
+    開始状態は RoboCasa365 の実シーン。動きの正解／失敗は下の俯瞰図。
   </p>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
@@ -125,10 +141,35 @@
     <span>対象・冷蔵庫・シンク・開けて・中を見て、は書かない</span>
   </div>
 
+  <h2>RoboCasa の開始状態</h2>
+  <p class="muted">
+    seed 5、PandaOmron、食卓に蓋付きsaucepan、中に残り（鶏＋スープ）。奥が冷蔵庫とシンク。
+    指示はこの姿勢で出る。RoboCasa の蓋メッシュはガラスなので、上から覗くと中身が見える。
+  </p>
+  <div class="shots">
+    <figure class="shot">
+      <img src="frames/pot/start_agentview_left.png" alt="開始状態。食卓の蓋付き鍋と、奥の冷蔵庫・シンク" />
+      <figcaption>agentview left — t=0。鍋・蓋・冷蔵庫・シンクが同じ画面に入る</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="frames/pot/start_standoff_left.png" alt="食卓から少し下がった開始状態" />
+      <figcaption>同じカメラ、ベースを食卓から下げたあと。腕は鍋に届かない</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="frames/pot/start_agentview_center.png" alt="正面カメラ。腕の横に蓋付き鍋" />
+      <figcaption>agentview center — 腕が鍋の手前に来る。蓋の向こうに残りが見える</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="frames/pot/start_eye_in_hand.png" alt="手首カメラから鍋の中を見たところ" />
+      <figcaption>eye-in-hand — ガラス蓋の下に残りとスープ。開始姿勢ではこの俯瞰はまだない</figcaption>
+    </figure>
+  </div>
+
   <h2>条件</h2>
   <table class="kv">
-    <tr><th>環境</th><td>RoboCasa365 キッチン（設計図。まだ GT スクリプトは未実装）</td></tr>
-    <tr><th>ロボット</th><td>PandaOmron（移動ベース＋Franka）。開始位置では鍋に腕が届かない</td></tr>
+    <tr><th>環境</th><td>RoboCasa365。layout は dining counter 付き。seed=5</td></tr>
+    <tr><th>ロボット</th><td>PandaOmron。食卓の手前。冷蔵庫・シンクへは移動が要る</td></tr>
+    <tr><th>物体</th><td>saucepan_with_lid、中に chicken_drumstick とスープ、蓋は saucepan_auxiliary</td></tr>
     <tr><th>正解</th><td>残りおかず → 冷蔵庫。空 → シンク</td></tr>
   </table>
 
