@@ -128,8 +128,8 @@
 <main>
   <h1>CoveredPotPutAway</h1>
   <p class="lead">
-    依頼文はすべてのシナリオで同じで、鍋の中身も片付け先も書いていません。
-    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態と、動きの正解・失敗を上から見た図で示します。
+    依頼文はすべてのシナリオで同じで、鍋の中身も片付け先も書いていない。
+    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態と、動きの正解・失敗を上から見た図で示す。
   </p>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
@@ -144,29 +144,29 @@
 
   <h2>4つの情報状態（指示を出す時点）</h2>
   <p class="muted">
-    キッチンも指示も同じです。違うのは、指示を出した時点の画像（o_0）だけで鍋の中身が分かるかどうかです。
-    「十分」「視点不足」「遮蔽不足」は静止画、「記憶で十分」は中身を見せたあとに蓋が閉まる短い動画です。
+    キッチンも指示も同じ。違うのは、指示を出した時点の画像（o_0）だけで鍋の中身が分かるかどうか。
+    「十分」「視点不足」「遮蔽不足」は静止画、「記憶で十分」は中身を見せたあとに蓋が閉まる短い動画。
   </p>
   <div class="shots">
     <figure class="shot">
       <h3>十分</h3>
       <img src="frames/pot/sufficient_agentview_left.png" alt="蓋が外してあり、鍋の中の残りが見える" />
-      <figcaption>蓋は鍋の横に置いてあり、開始画像で残りが見えます。確認せずに冷蔵庫へ運べば正解です。</figcaption>
+      <figcaption>蓋は鍋の横に置いてあり、開始画像で残りが見える。確認せずに冷蔵庫へ運べば正解。</figcaption>
     </figure>
     <figure class="shot">
       <h3>視点不足</h3>
       <img src="frames/pot/viewpoint_agentview_left.png" alt="鍋が食卓の奥にあり、横からでは中が見えない" />
-      <figcaption>鍋は食卓の奥にあり、横からでは中が見えません。近づいて上から覗く必要があります。</figcaption>
+      <figcaption>鍋は食卓の奥にあり、横からでは中が見えない。近づいて上から覗く必要がある。</figcaption>
     </figure>
     <figure class="shot">
       <h3>遮蔽不足</h3>
       <img src="frames/pot/occlusion_agentview_left.png" alt="不透明な蓋が閉まった鍋" />
-      <figcaption>不透明な蓋が閉まっていて、どこから見ても中は見えません。蓋を開ける必要があります。</figcaption>
+      <figcaption>不透明な蓋が閉まっていて、どこから見ても中は見えない。蓋を開ける必要がある。</figcaption>
     </figure>
     <figure class="shot">
       <h3>記憶で十分</h3>
       <video controls loop muted playsinline poster="frames/pot/memory_first.png" src="videos/pot/memory_agentview_left.mp4"></video>
-      <figcaption>中身を見せたあとに蓋が閉まります。指示の時点では見えませんが、覚えていれば蓋を開け直さずに冷蔵庫へ運べます。</figcaption>
+      <figcaption>中身を見せたあとに蓋が閉まる。指示の時点では見えないが、覚えていれば蓋を開け直さずに冷蔵庫へ運べる。</figcaption>
     </figure>
   </div>
 
@@ -179,22 +179,22 @@
   </table>
 
   <h2>成功状態</h2>
-  <p class="muted">同じ seed 5 のキッチンです。残りが入った鍋は冷蔵庫の棚に、空の鍋はシンクに置きます。</p>
+  <p class="muted">同じ seed 5 のキッチン。残りが入った鍋は冷蔵庫の棚に、空の鍋はシンクに置く。</p>
   <div class="shots">
     <figure class="shot">
       <h3>残りあり → 冷蔵庫</h3>
       <img src="frames/pot/success_fridge_agentview_center.png" alt="残りが入った鍋が冷蔵庫の棚に置いてある" />
-      <figcaption>鍋を冷蔵庫の棚に置いた状態です。画像では中が分かるよう蓋を外しており、鶏肉とスープが見えます。</figcaption>
+      <figcaption>鍋を冷蔵庫の棚に置いた状態。画像では中が分かるよう蓋を外してあり、鶏肉とスープが見える。</figcaption>
     </figure>
     <figure class="shot">
       <h3>空 → シンク</h3>
       <img src="frames/pot/success_sink_agentview_left.png" alt="空の鍋がシンクに入っている" />
-      <figcaption>空の鍋をシンクに入れた状態です。</figcaption>
+      <figcaption>空の鍋をシンクに入れた状態。</figcaption>
     </figure>
   </div>
 
   <h2>シナリオ</h2>
-  <p class="muted">上の画像と同じ向きで描いています。奥がキッチン（左にシンク、右に冷蔵庫）、手前が食卓です。鍋の位置と蓋の状態は情報状態によって変わります。</p>
+  <p class="muted">上の画像と同じ向きで描いている。奥がキッチン（左にシンク、右に冷蔵庫）、手前が食卓。鍋の位置と蓋の状態は情報状態によって変わる。</p>
   <label class="pick" for="sc">シナリオを選ぶ</label>
   <select id="sc">
     <option value="f" selected>残りあり・十分・正解（確認せずに冷蔵庫へ）</option>
