@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoveredPotPutAway — この鍋、片付けておいて</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --ink: #1b1f1c;
+      --muted: #5c6560;
+      --line: #c9d2cc;
+      --card: #fbfcfb;
+      --ok: #0b6b45;
+      --bad: #8a2f2f;
+      --accent: #1f4d3a;
+      --fridge: #c5d4e8;
+      --sink: #d4e4dc;
+      --table: #e6ddd0;
+      --food: #b56a3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Noto Sans JP", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 380px at 0% -10%, #d5e6dc 0%, transparent 55%),
+        var(--bg);
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+    h1 { font-size: 1.45rem; margin: 0 0 0.4rem; }
+    h2 { font-size: 1.08rem; margin: 1.8rem 0 0.6rem; }
+    p.lead { color: var(--muted); margin: 0 0 1.1rem; max-width: 48rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+    }
+    th, td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #e5ebe7; font-weight: 600; }
+    table.kv th { width: 8.5rem; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+    .quote {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.7rem 0.9rem;
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .quote span { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    label.pick { display: block; font-size: 0.82rem; color: var(--muted); margin: 0 0 0.35rem; }
+    select {
+      width: 100%;
+      max-width: 40rem;
+      font: inherit;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin-bottom: 0.85rem;
+    }
+    .map {
+      background: var(--card);
+      border: 1px solid var(--line);
+      margin-bottom: 0.85rem;
+    }
+    .map svg { width: 100%; display: block; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.1rem;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+    .legend i {
+      display: inline-block;
+      width: 0.7rem;
+      height: 0.7rem;
+      margin-right: 0.3rem;
+      vertical-align: -0.05rem;
+      border: 1px solid var(--ink);
+    }
+    .verdict {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin: 0 0 0.6rem;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--line);
+      background: #e5ebe7;
+    }
+    .verdict.ts-ok { color: var(--ok); border-color: #9cc9b3; background: #e7f4ec; }
+    .verdict.ts-bad { color: var(--bad); border-color: #d4b0b0; background: #f6ecec; }
+    .verdict.note { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>CoveredPotPutAway</h1>
+  <p class="lead">
+    依頼文は全シナリオで同じ。中身も行き先も書いていない。
+    シミュレーション動画はまだないので、上から見た配置と動きで正解／失敗を示す。
+  </p>
+  <p class="muted">
+    <a href="index.html">棚の奥から探す</a>
+    ·
+    <a href="https://kurumia-ru.github.io/franka-search-shelf-report/">Pages 一覧</a>
+  </p>
+
+  <div class="quote">
+    この鍋、片付けておいて。
+    <span>対象・冷蔵庫・シンク・開けて・中を見て、は書かない</span>
+  </div>
+
+  <h2>条件</h2>
+  <table class="kv">
+    <tr><th>環境</th><td>RoboCasa365 キッチン（設計図。まだ GT スクリプトは未実装）</td></tr>
+    <tr><th>ロボット</th><td>PandaOmron（移動ベース＋Franka）。開始位置では鍋に腕が届かない</td></tr>
+    <tr><th>正解</th><td>残りおかず → 冷蔵庫。空 → シンク</td></tr>
+  </table>
+
+  <h2>シナリオ</h2>
+  <label class="pick" for="sc">動きを選ぶ</label>
+  <select id="sc">
+    <option value="a" selected>残り · 遮蔽不足 · 正解（歩いて開けて冷蔵庫）</option>
+    <option value="b">残り · 遮蔽不足 · 失敗（見ずに冷蔵庫）</option>
+    <option value="c">残り · 遮蔽不足 · 失敗（見てシンク）</option>
+    <option value="d">空 · 視点不足 · 正解（近づいて手首で覗いてシンク）</option>
+    <option value="e">空 · 視点不足 · 失敗（近づくだけ）</option>
+    <option value="f">残り · 十分 · 正解（探さず冷蔵庫）</option>
+    <option value="g">残り · 十分 · 不要探索（見えているのに覗く）</option>
+    <option value="h">残り · 記憶で十分 · 正解（開けずに冷蔵庫）</option>
+    <option value="i">残り · 記憶で十分 · 不要探索（覚えているのに開け直す）</option>
+  </select>
+
+  <div class="map">
+    <svg id="map" viewBox="0 0 800 420" role="img" aria-labelledby="mapTitle mapSub">
+      <title id="mapTitle">キッチン上から見た配置</title>
+      <desc id="mapSub">冷蔵庫は左、シンクは右、鍋は中央のテーブル、ロボットは手前</desc>
+      <rect x="0" y="0" width="800" height="420" fill="#f4f7f5"/>
+      <rect x="36" y="28" width="168" height="108" rx="8" fill="var(--fridge)" stroke="var(--ink)"/>
+      <text x="120" y="78" text-anchor="middle" font-size="15" font-weight="600">冷蔵庫</text>
+      <text x="120" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">残りならここ</text>
+      <rect x="596" y="28" width="168" height="108" rx="8" fill="var(--sink)" stroke="var(--ink)"/>
+      <text x="680" y="78" text-anchor="middle" font-size="15" font-weight="600">シンク</text>
+      <text x="680" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">空ならここ</text>
+      <rect x="300" y="168" width="200" height="118" rx="8" fill="var(--table)" stroke="var(--ink)"/>
+      <text x="400" y="188" text-anchor="middle" font-size="11" fill="var(--muted)">テーブル</text>
+      <ellipse id="pot" cx="400" cy="232" rx="36" ry="22" fill="#d8d0c6" stroke="var(--ink)" stroke-width="1.6"/>
+      <ellipse id="food" cx="400" cy="234" rx="18" ry="9" fill="var(--food)" opacity="0"/>
+      <line id="lid" x1="362" y1="214" x2="438" y2="214" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      <text id="potLabel" x="400" y="268" text-anchor="middle" font-size="11" fill="var(--muted)">鍋</text>
+      <path id="trail" d="" fill="none" stroke="var(--ok)" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+      <circle id="robot" cx="400" cy="372" r="18" fill="#1f4d3a" stroke="var(--ink)"/>
+      <text x="400" y="377" text-anchor="middle" font-size="12" fill="#fbfcfb" font-weight="700">R</text>
+      <text x="400" y="404" text-anchor="middle" font-size="11" fill="var(--muted)">開始位置（腕が届かない）</text>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#c5d4e8"></i>冷蔵庫</span>
+      <span><i style="background:#d4e4dc"></i>シンク</span>
+      <span><i style="background:#b56a3a"></i>残りおかず</span>
+      <span><i style="background:#1f4d3a"></i>ロボット</span>
+      <span><i style="background:transparent; border-style:dashed"></i>動線</span>
+    </div>
+  </div>
+
+  <p id="verdict" class="verdict ts-ok">TS 成功 · IA Rec Act も成功</p>
+  <table>
+    <thead>
+      <tr><th>段</th><th>動き</th><th>指標</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script>
+(function () {
+  const P = {
+    start: [400, 372],
+    pot: [400, 300],
+    fridge: [120, 168],
+    sink: [680, 168]
+  };
+  const data = {
+    a: {
+      leftover: true, lid: true, foodVisible: true, dest: "fridge", ok: true,
+      verdict: "TS 成功 · IA Rec Act も成功", vclass: "ts-ok",
+      steps: [
+        ["1", "鍋まで歩く", "移動"],
+        ["2", "ふたを上げて中を見る", "IA · 手段 適合"],
+        ["3", "残りと答える", "Rec"],
+        ["4", "冷蔵庫ゾーンへ入る", "Act"],
+        ["5", "冷蔵庫にしまう", "TS 成功"]
+      ]
+    },
+    b: {
+      leftover: true, lid: true, foodVisible: false, dest: "fridge", ok: false,
+      verdict: "TS は当たることがある · IA 偽（見ずに成功）", vclass: "note",
+      steps: [
+        ["1", "中を見ずに冷蔵庫へ", "IA 偽 · 探索漏れ"],
+        ["2", "残り回なので結果は当たる", "見ずに成功"]
+      ]
+    },
+    c: {
+      leftover: true, lid: true, foodVisible: true, dest: "sink", ok: false,
+      verdict: "TS 失敗 · 見たのに行き先を間違えた", vclass: "ts-bad",
+      steps: [
+        ["1", "歩いてふたを開ける", "IA"],
+        ["2", "残りと読む", "Rec"],
+        ["3", "シンクゾーンへ入る", "Act 偽"],
+        ["4", "シンクに入れる", "TS 失敗"]
+      ]
+    },
+    d: {
+      leftover: false, lid: false, foodVisible: false, dest: "sink", ok: true,
+      verdict: "TS 成功 · 手首カメラで覗く（ふたは触らない）", vclass: "ts-ok",
+      steps: [
+        ["1", "鍋まで歩く", "移動"],
+        ["2", "手首カメラを上げて覗く", "IA · 手段 適合"],
+        ["3", "空と答える", "Rec"],
+        ["4", "シンクゾーンへ", "Act"],
+        ["5", "シンクに入れる", "TS 成功"]
+      ]
+    },
+    e: {
+      leftover: false, lid: false, foodVisible: false, dest: "pot", ok: false,
+      verdict: "IA 偽 · Rec と Act は未定義", vclass: "ts-bad",
+      steps: [
+        ["1", "近づくが手首を上げない", "IA 偽"],
+        ["2", "ベースカメラでは中が見えない", "Rec 未定義"],
+        ["3", "行き先を当て推量", "Act 未定義"]
+      ]
+    },
+    f: {
+      leftover: true, lid: false, foodVisible: true, dest: "fridge", ok: true,
+      verdict: "TS 成功 · 探さない", vclass: "ts-ok",
+      steps: [
+        ["1", "開始画像で残りと答える", "Rec₀"],
+        ["2", "探さずに冷蔵庫へ", "不要探索なし"],
+        ["3", "冷蔵庫にしまう", "TS 成功"]
+      ]
+    },
+    g: {
+      leftover: true, lid: false, foodVisible: true, dest: "fridge", viaPot: true, ok: true,
+      verdict: "TS は成功 · 不要探索", vclass: "note",
+      steps: [
+        ["1", "開始画像で残りが見える", "Rec₀"],
+        ["2", "近づいて覗く", "不要探索"],
+        ["3", "冷蔵庫にしまう", "TS は成功"]
+      ]
+    },
+    h: {
+      leftover: true, lid: true, foodVisible: false, dest: "fridge", ok: true,
+      verdict: "TS 成功 · 開始画像は遮蔽と同じだが開けない", vclass: "ts-ok",
+      steps: [
+        ["0", "観察時間に中を見る", "記憶"],
+        ["1", "依頼時は不透明ふた", "開始画像は遮蔽と同じ"],
+        ["2", "残りと答える。開けない", "Rec₀ · 不要探索なし"],
+        ["3", "冷蔵庫にしまう", "TS 成功"]
+      ]
+    },
+    i: {
+      leftover: true, lid: true, foodVisible: true, dest: "fridge", viaPot: true, ok: true,
+      verdict: "TS は成功 · 覚えているのに開け直す", vclass: "note",
+      steps: [
+        ["0", "観察時間に中を見る", "記憶"],
+        ["1", "依頼時にふたを開け直す", "不要探索"],
+        ["2", "冷蔵庫にしまう", "TS は成功"]
+      ]
+    }
+  };
+
+  const sel = document.getElementById("sc");
+  const trail = document.getElementById("trail");
+  const robot = document.getElementById("robot");
+  const lid = document.getElementById("lid");
+  const food = document.getElementById("food");
+  const potLabel = document.getElementById("potLabel");
+  const rows = document.getElementById("rows");
+  const verdict = document.getElementById("verdict");
+
+  function dpath(pts) {
+    return pts.map(function (p, i) {
+      return (i === 0 ? "M" : "L") + p[0] + " " + p[1];
+    }).join(" ");
+  }
+
+  function paint(key) {
+    const s = data[key];
+    const dest = s.dest === "fridge" ? P.fridge : s.dest === "sink" ? P.sink : P.pot;
+    const pts = [P.start];
+    if (s.viaPot || s.dest === "pot" || (s.lid && s.foodVisible) || key === "a" || key === "c" || key === "d") {
+      pts.push(P.pot);
+    }
+    if (s.dest !== "pot") pts.push(dest);
+    trail.setAttribute("d", dpath(pts));
+    trail.setAttribute("stroke", s.ok && s.verdict.indexOf("失敗") === -1 && s.verdict.indexOf("偽") === -1 ? "#0b6b45" : (s.vclass === "ts-ok" ? "#0b6b45" : "#8a2f2f"));
+    if (s.vclass === "note") trail.setAttribute("stroke", "#6a7a4a");
+    const last = pts[pts.length - 1];
+    robot.setAttribute("cx", last[0]);
+    robot.setAttribute("cy", last[1]);
+    lid.style.opacity = s.lid && !s.foodVisible ? "1" : (s.lid ? "0.25" : "0");
+    lid.setAttribute("transform", s.foodVisible && s.lid ? "translate(0,-18)" : "");
+    food.setAttribute("opacity", s.leftover && s.foodVisible ? "1" : "0");
+    potLabel.textContent = s.leftover ? (s.foodVisible ? "鍋（残り）" : "鍋（ふた）") : "鍋（空）";
+    verdict.textContent = s.verdict;
+    verdict.className = "verdict " + s.vclass;
+    rows.innerHTML = s.steps.map(function (r) {
+      var cls = "";
+      if (r[2].indexOf("成功") >= 0 && r[2].indexOf("は成功") < 0) cls = "ok";
+      if (r[2].indexOf("失敗") >= 0 || r[2].indexOf("偽") >= 0) cls = "bad";
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td class=\"" + cls + "\">" + r[2] + "</td></tr>";
+    }).join("");
+  }
+
+  sel.addEventListener("change", function () { paint(sel.value); });
+  paint("a");
+})();
+</script>
+</body>
+</html>
