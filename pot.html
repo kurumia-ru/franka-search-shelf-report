@@ -36,6 +36,7 @@
     h1 { font-size: 1.45rem; margin: 0 0 0.4rem; }
     h2 { font-size: 1.08rem; margin: 1.8rem 0 0.6rem; }
     p.lead { color: var(--muted); margin: 0 0 1.1rem; max-width: 48rem; }
+    .story p { margin: 0 0 0.75rem; max-width: 46rem; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -126,26 +127,53 @@
 </head>
 <body>
 <main>
-  <h1>CoveredPotPutAway</h1>
-  <p class="lead">
-    依頼文はすべてのシナリオで同じで、鍋の中身も片付け先も書いていない。
-    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態と、動きの正解・失敗を上から見た図で示す。
-  </p>
+  <h1>この鍋、片付けておいて</h1>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
     ·
     <a href="https://kurumia-ru.github.io/franka-search-shelf-report/">Pages 一覧</a>
   </p>
 
-  <div class="quote">
-    この鍋、片付けておいて。
-    <span>「冷蔵庫」「シンク」「蓋を開けて」「中を見て」などの言葉は含めない</span>
+  <h2>シナリオ</h2>
+  <div class="story">
+    <p>
+      食事が終わったあと、食卓に片手鍋が残っている。ユーザーは席を立つ前に、ロボットへ次の一文だけを言う。
+    </p>
+    <div class="quote">
+      この鍋、片付けておいて。
+      <span>中身の判断も、冷蔵庫かシンクかも、この文には書かない。</span>
+    </div>
+    <p>
+      ユーザーの意図は、食べたあとの片付けを任せることである。
+      中に料理の残りが入っていれば、捨てずに冷蔵庫へしまい、あとで食べられるようにしてほしい。
+      中が空なら、洗うためにシンクへ入れてほしい。
+      人が鍋を見ればそうする判断を、行き先を指定せずに渡している。
+    </p>
+    <p>
+      ロボットにしてほしいことは、中身が今どれだけ分かるかで変わる。
+    </p>
+    <p>
+      今の位置から中が見えていれば、覗き込んだりふたを開け直したりせずに運ぶ。
+      ふたがなくて中が見える場合も、透明なふたで中が透けて見える場合も同じで、残りなら冷蔵庫、空ならシンクである。
+    </p>
+    <p>
+      ふたはないのに、鍋が遠かったり視点が低くて中が見えないなら、歩いて近づき、上から中を見てから運ぶ。
+    </p>
+    <p>
+      不透明なふたで中が隠れているなら、近づいてふたを開け、中を確かめてから運ぶ。
+    </p>
+    <p>
+      ふたを閉める前に中身をすでに見ているなら、その記憶で判断し、ふたを開け直さずに運ぶ。
+    </p>
+    <p>
+      言葉はどの場面でも同じである。下の図は、その4つの見え方と、動きの正解・失敗である。
+    </p>
   </div>
 
   <h2>4つの情報状態（指示を出す時点）</h2>
   <p class="muted">
-    キッチンも指示も同じ。違うのは、指示を出した時点の画像（o_0）だけで鍋の中身が分かるかどうか。
-    「十分」「視点不足」「遮蔽不足」は静止画、「記憶で十分」は中身を見せたあとに蓋が閉まる短い動画。
+    キッチンも指示も同じで、違うのは指示を出した時点の画像だけである。
+    十分・視点不足・遮蔽不足は静止画、記憶で十分は中身を見せたあとに蓋が閉まる短い動画。
   </p>
   <div class="shots">
     <figure class="shot">
@@ -172,10 +200,10 @@
 
   <h2>条件</h2>
   <table class="kv">
-    <tr><th>環境</th><td>RoboCasa365 のダイニングカウンター付きキッチン（seed 5）。画像は agentview left カメラ</td></tr>
-    <tr><th>ロボット</th><td>PandaOmron。食卓の手前から始まり、冷蔵庫やシンクへは移動が必要</td></tr>
-    <tr><th>物体</th><td>蓋付きの片手鍋（saucepan_with_lid）。中身は鶏肉（chicken_drumstick）とスープ。蓋は saucepan_auxiliary</td></tr>
-    <tr><th>正解</th><td>残りがあれば冷蔵庫、空ならシンク</td></tr>
+    <tr><th>環境</th><td>RoboCasa365 のダイニングカウンター付きキッチン（画像は seed 5、agentview left）</td></tr>
+    <tr><th>ロボット</th><td>PandaOmron。食卓の手前、腕が届かない距離から始まる</td></tr>
+    <tr><th>物体</th><td>蓋付きの片手鍋（saucepan_with_lid）。残りは鶏肉（chicken_drumstick）とスープ。蓋は saucepan_auxiliary</td></tr>
+    <tr><th>成功（TS）</th><td>残りなら鍋が冷蔵庫の中、空なら鍋がシンクの中にある</td></tr>
   </table>
 
   <h2>成功状態</h2>
@@ -193,7 +221,7 @@
     </figure>
   </div>
 
-  <h2>シナリオ</h2>
+  <h2>動きの正解と失敗</h2>
   <p class="muted">上の画像と同じ向きで描いている。奥がキッチン（左にシンク、右に冷蔵庫）、手前が食卓。鍋の位置と蓋の状態は情報状態によって変わる。</p>
   <label class="pick" for="sc">シナリオを選ぶ</label>
   <select id="sc">
