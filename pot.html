@@ -129,7 +129,7 @@
   <h1>CoveredPotPutAway</h1>
   <p class="lead">
     依頼文はすべてのシナリオで同じで、鍋の中身も片付け先も書いていない。
-    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態、実際の移動動画、動きの正解・失敗を上から見た図で示す。
+    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態と、動きの正解・失敗を上から見た図で示す。
   </p>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
@@ -190,21 +190,6 @@
       <h3>空 → シンク</h3>
       <img src="frames/pot/success_sink_agentview_left.png" alt="空の鍋がシンクに入っている" />
       <figcaption>空の鍋をシンクに入れた状態。</figcaption>
-    </figure>
-  </div>
-
-  <h2>成功までの動き</h2>
-  <p class="muted">同じ seed 5。食卓の鍋を掴み、ドアを通ってキッチンへ運ぶ。scripted の GT で、持ち運びは運動学的に鍋を手先へ固定している。</p>
-  <div class="shots">
-    <figure class="shot">
-      <h3>残りあり → 冷蔵庫</h3>
-      <video controls loop muted playsinline poster="frames/pot/success_fridge_first.png" src="videos/pot/success_fridge_agentview_left.mp4"></video>
-      <figcaption>残りが見える鍋を持ち、冷蔵庫を開けて棚へ置く。</figcaption>
-    </figure>
-    <figure class="shot">
-      <h3>空 → シンク</h3>
-      <video controls loop muted playsinline poster="frames/pot/success_sink_first.png" src="videos/pot/success_sink_agentview_left.mp4"></video>
-      <figcaption>空の鍋を持ち、シンクへ入れて置く。</figcaption>
     </figure>
   </div>
 
