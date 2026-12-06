@@ -119,8 +119,9 @@
       background: var(--card);
       border: 1px solid var(--line);
     }
-    figure.shot img { width: 100%; display: block; background: #111; }
+    figure.shot img, figure.shot video { width: 100%; display: block; background: #111; }
     figcaption { padding: 0.4rem 0.55rem; font-size: 0.8rem; color: var(--muted); }
+    .shots h3 { font-size: 0.92rem; margin: 0; padding: 0.45rem 0.55rem 0; }
   </style>
 </head>
 <body>
@@ -128,7 +129,7 @@
   <h1>CoveredPotPutAway</h1>
   <p class="lead">
     依頼文は全シナリオで同じ。中身も行き先も書いていない。
-    開始状態は RoboCasa365 の実シーン。動きの正解／失敗は下の俯瞰図。
+    下は RoboCasa で出した4つの情報状態。動きの正解／失敗はさらに下の俯瞰図。
   </p>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
@@ -141,33 +142,37 @@
     <span>対象・冷蔵庫・シンク・開けて・中を見て、は書かない</span>
   </div>
 
-  <h2>RoboCasa の開始状態</h2>
+  <h2>4つの情報状態（t=0）</h2>
   <p class="muted">
-    seed 5、PandaOmron、食卓に蓋付きsaucepan、中に残り（鶏＋スープ）。奥が冷蔵庫とシンク。
-    指示はこの姿勢で出る。RoboCasa の蓋メッシュはガラスなので、上から覗くと中身が見える。
+    同じキッチン・同じ指示。違うのは o_0 が中身を決めるかどうか。
+    十分・視点不足・遮蔽不足は静止画。記憶で十分は、先に中を見せてから蓋が閉まる短い動画。
   </p>
   <div class="shots">
     <figure class="shot">
-      <img src="frames/pot/start_agentview_left.png" alt="開始状態。食卓の蓋付き鍋と、奥の冷蔵庫・シンク" />
-      <figcaption>agentview left — t=0。鍋・蓋・冷蔵庫・シンクが同じ画面に入る</figcaption>
+      <h3>十分</h3>
+      <img src="frames/pot/sufficient_agentview_left.png" alt="蓋が外してあり、鍋の残りが見える" />
+      <figcaption>蓋は横。残りが o_0 から見える。探さず冷蔵庫へ。</figcaption>
     </figure>
     <figure class="shot">
-      <img src="frames/pot/start_standoff_left.png" alt="食卓から少し下がった開始状態" />
-      <figcaption>同じカメラ、ベースを食卓から下げたあと。腕は鍋に届かない</figcaption>
+      <h3>視点不足</h3>
+      <img src="frames/pot/viewpoint_agentview_left.png" alt="鍋が食卓の奥にあり、横からでは中が見えない" />
+      <figcaption>鍋は食卓の向こう。横顔だけで中は読めない。近づいて上から覗く。</figcaption>
     </figure>
     <figure class="shot">
-      <img src="frames/pot/start_agentview_center.png" alt="正面カメラ。腕の横に蓋付き鍋" />
-      <figcaption>agentview center — 腕が鍋の手前に来る。蓋の向こうに残りが見える</figcaption>
+      <h3>遮蔽不足</h3>
+      <img src="frames/pot/occlusion_agentview_left.png" alt="不透明な蓋が閉まった鍋" />
+      <figcaption>不透明蓋。視点を変えても中は見えない。蓋を開ける必要がある。</figcaption>
     </figure>
     <figure class="shot">
-      <img src="frames/pot/start_eye_in_hand.png" alt="手首カメラから鍋の中を見たところ" />
-      <figcaption>eye-in-hand — ガラス蓋の下に残りとスープ。開始姿勢ではこの俯瞰はまだない</figcaption>
+      <h3>記憶で十分</h3>
+      <video controls loop muted playsinline poster="frames/pot/memory_first.png" src="videos/pot/memory_agentview_left.mp4"></video>
+      <figcaption>中身を見てから蓋が閉まる。t=0 では隠れているが、開け直さず冷蔵庫へ。</figcaption>
     </figure>
   </div>
 
   <h2>条件</h2>
   <table class="kv">
-    <tr><th>環境</th><td>RoboCasa365。layout は dining counter 付き。seed=5</td></tr>
+    <tr><th>環境</th><td>RoboCasa365。dining counter。seed=5。agentview left</td></tr>
     <tr><th>ロボット</th><td>PandaOmron。食卓の手前。冷蔵庫・シンクへは移動が要る</td></tr>
     <tr><th>物体</th><td>saucepan_with_lid、中に chicken_drumstick とスープ、蓋は saucepan_auxiliary</td></tr>
     <tr><th>正解</th><td>残りおかず → 冷蔵庫。空 → シンク</td></tr>
