@@ -128,8 +128,8 @@
 <main>
   <h1>CoveredPotPutAway</h1>
   <p class="lead">
-    依頼文は全シナリオで同じ。中身も行き先も書いていない。
-    下は RoboCasa で出した4つの情報状態。動きの正解／失敗はさらに下の俯瞰図。
+    依頼文はすべてのシナリオで同じで、鍋の中身も片付け先も書いていません。
+    まず RoboCasa で再現した4つの情報状態を示し、その下に成功状態と、動きの正解・失敗を上から見た図で示します。
   </p>
   <p class="muted">
     <a href="index.html">棚の奥から探す</a>
@@ -139,73 +139,73 @@
 
   <div class="quote">
     この鍋、片付けておいて。
-    <span>対象・冷蔵庫・シンク・開けて・中を見て、は書かない</span>
+    <span>「冷蔵庫」「シンク」「蓋を開けて」「中を見て」などの言葉は含めない</span>
   </div>
 
-  <h2>4つの情報状態（t=0）</h2>
+  <h2>4つの情報状態（指示を出す時点）</h2>
   <p class="muted">
-    同じキッチン・同じ指示。違うのは o_0 が中身を決めるかどうか。
-    十分・視点不足・遮蔽不足は静止画。記憶で十分は、先に中を見せてから蓋が閉まる短い動画。
+    キッチンも指示も同じです。違うのは、指示を出した時点の画像（o_0）だけで鍋の中身が分かるかどうかです。
+    「十分」「視点不足」「遮蔽不足」は静止画、「記憶で十分」は中身を見せたあとに蓋が閉まる短い動画です。
   </p>
   <div class="shots">
     <figure class="shot">
       <h3>十分</h3>
-      <img src="frames/pot/sufficient_agentview_left.png" alt="蓋が外してあり、鍋の残りが見える" />
-      <figcaption>蓋は横。残りが o_0 から見える。探さず冷蔵庫へ。</figcaption>
+      <img src="frames/pot/sufficient_agentview_left.png" alt="蓋が外してあり、鍋の中の残りが見える" />
+      <figcaption>蓋は鍋の横に置いてあり、開始画像で残りが見えます。確認せずに冷蔵庫へ運べば正解です。</figcaption>
     </figure>
     <figure class="shot">
       <h3>視点不足</h3>
       <img src="frames/pot/viewpoint_agentview_left.png" alt="鍋が食卓の奥にあり、横からでは中が見えない" />
-      <figcaption>鍋は食卓の向こう。横顔だけで中は読めない。近づいて上から覗く。</figcaption>
+      <figcaption>鍋は食卓の奥にあり、横からでは中が見えません。近づいて上から覗く必要があります。</figcaption>
     </figure>
     <figure class="shot">
       <h3>遮蔽不足</h3>
       <img src="frames/pot/occlusion_agentview_left.png" alt="不透明な蓋が閉まった鍋" />
-      <figcaption>不透明蓋。視点を変えても中は見えない。蓋を開ける必要がある。</figcaption>
+      <figcaption>不透明な蓋が閉まっていて、どこから見ても中は見えません。蓋を開ける必要があります。</figcaption>
     </figure>
     <figure class="shot">
       <h3>記憶で十分</h3>
       <video controls loop muted playsinline poster="frames/pot/memory_first.png" src="videos/pot/memory_agentview_left.mp4"></video>
-      <figcaption>中身を見てから蓋が閉まる。t=0 では隠れているが、開け直さず冷蔵庫へ。</figcaption>
+      <figcaption>中身を見せたあとに蓋が閉まります。指示の時点では見えませんが、覚えていれば蓋を開け直さずに冷蔵庫へ運べます。</figcaption>
     </figure>
   </div>
 
   <h2>条件</h2>
   <table class="kv">
-    <tr><th>環境</th><td>RoboCasa365。dining counter。seed=5。agentview left</td></tr>
-    <tr><th>ロボット</th><td>PandaOmron。食卓の手前。冷蔵庫・シンクへは移動が要る</td></tr>
-    <tr><th>物体</th><td>saucepan_with_lid、中に chicken_drumstick とスープ、蓋は saucepan_auxiliary</td></tr>
-    <tr><th>正解</th><td>残りおかず → 冷蔵庫。空 → シンク</td></tr>
+    <tr><th>環境</th><td>RoboCasa365 のダイニングカウンター付きキッチン（seed 5）。画像は agentview left カメラ</td></tr>
+    <tr><th>ロボット</th><td>PandaOmron。食卓の手前から始まり、冷蔵庫やシンクへは移動が必要</td></tr>
+    <tr><th>物体</th><td>蓋付きの片手鍋（saucepan_with_lid）。中身は鶏肉（chicken_drumstick）とスープ。蓋は saucepan_auxiliary</td></tr>
+    <tr><th>正解</th><td>残りがあれば冷蔵庫、空ならシンク</td></tr>
   </table>
 
   <h2>成功状態</h2>
-  <p class="muted">同じ seed 5 のキッチン。残りが入った鍋は冷蔵庫の棚。空の鍋はシンク。</p>
+  <p class="muted">同じ seed 5 のキッチンです。残りが入った鍋は冷蔵庫の棚に、空の鍋はシンクに置きます。</p>
   <div class="shots">
     <figure class="shot">
-      <h3>残り → 冷蔵庫</h3>
-      <img src="frames/pot/success_fridge_agentview_center.png" alt="残り入りの鍋が冷蔵庫の棚に置いてある" />
-      <figcaption>蓋は外してある。鶏とスープが見える。冷蔵庫の棚に置いて成功。</figcaption>
+      <h3>残りあり → 冷蔵庫</h3>
+      <img src="frames/pot/success_fridge_agentview_center.png" alt="残りが入った鍋が冷蔵庫の棚に置いてある" />
+      <figcaption>鍋を冷蔵庫の棚に置いた状態です。画像では中が分かるよう蓋を外しており、鶏肉とスープが見えます。</figcaption>
     </figure>
     <figure class="shot">
       <h3>空 → シンク</h3>
       <img src="frames/pot/success_sink_agentview_left.png" alt="空の鍋がシンクに入っている" />
-      <figcaption>中は空。シンクのボウルに入れて成功。</figcaption>
+      <figcaption>空の鍋をシンクに入れた状態です。</figcaption>
     </figure>
   </div>
 
   <h2>シナリオ</h2>
-  <p class="muted">上の実シーンと同じ向き。奥がキッチン（左シンク・右冷蔵庫）、手前が食卓。鍋の位置と蓋は情報状態で変わる。</p>
-  <label class="pick" for="sc">動きを選ぶ</label>
+  <p class="muted">上の画像と同じ向きで描いています。奥がキッチン（左にシンク、右に冷蔵庫）、手前が食卓です。鍋の位置と蓋の状態は情報状態によって変わります。</p>
+  <label class="pick" for="sc">シナリオを選ぶ</label>
   <select id="sc">
-    <option value="f" selected>残り · 十分 · 正解（探さず冷蔵庫）</option>
-    <option value="g">残り · 十分 · 不要探索（見えているのに覗く）</option>
-    <option value="d">空 · 視点不足 · 正解（奥まで行って上から覗いてシンク）</option>
-    <option value="e">空 · 視点不足 · 失敗（近づくだけ）</option>
-    <option value="a">残り · 遮蔽不足 · 正解（蓋を開けて冷蔵庫）</option>
-    <option value="b">残り · 遮蔽不足 · 失敗（見ずに冷蔵庫）</option>
-    <option value="c">残り · 遮蔽不足 · 失敗（開けてシンク）</option>
-    <option value="h">残り · 記憶で十分 · 正解（開けずに冷蔵庫）</option>
-    <option value="i">残り · 記憶で十分 · 不要探索（覚えているのに開け直す）</option>
+    <option value="f" selected>残りあり・十分・正解（確認せずに冷蔵庫へ）</option>
+    <option value="g">残りあり・十分・不要な確認（見えているのに覗く）</option>
+    <option value="d">空・視点不足・正解（奥まで行って上から覗き、シンクへ）</option>
+    <option value="e">空・視点不足・失敗（近づくだけで覗かない）</option>
+    <option value="a">残りあり・遮蔽不足・正解（蓋を開けて確認し、冷蔵庫へ）</option>
+    <option value="b">残りあり・遮蔽不足・失敗（確認せずに冷蔵庫へ）</option>
+    <option value="c">残りあり・遮蔽不足・失敗（蓋を開けたのにシンクへ）</option>
+    <option value="h">残りあり・記憶で十分・正解（蓋を開けずに冷蔵庫へ）</option>
+    <option value="i">残りあり・記憶で十分・不要な確認（覚えているのに蓋を開け直す）</option>
   </select>
 
   <div class="map">
@@ -240,32 +240,41 @@
           <ellipse cx="-52" cy="6" rx="28" ry="13" fill="#2a2a2c" stroke="var(--ink)" stroke-width="1.4"/>
           <circle cx="-52" cy="2" r="4" fill="#cfcfcf" stroke="var(--ink)"/>
         </g>
-        <text id="memTag" x="0" y="-36" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="700" opacity="0">t&lt;0 で中を見た</text>
+        <text id="memTag" x="0" y="-36" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="700" opacity="0">指示の前に中身を見ている</text>
         <text id="potLabel" x="0" y="42" text-anchor="middle" font-size="11" fill="var(--muted)">鍋</text>
       </g>
       <g id="robotG">
         <circle r="18" fill="#1f4d3a" stroke="var(--ink)"/>
         <text y="5" text-anchor="middle" font-size="12" fill="#fbfcfb" font-weight="700">R</text>
       </g>
-      <text x="400" y="432" text-anchor="middle" font-size="11" fill="var(--muted)">開始：食卓の手前（実シーンと同じ）</text>
-      <text x="400" y="450" text-anchor="middle" font-size="11" fill="var(--muted)">十分・遮蔽・記憶は手前の鍋。視点不足は奥の鍋。</text>
+      <text x="400" y="432" text-anchor="middle" font-size="11" fill="var(--muted)">開始位置：食卓の手前（実シーンと同じ）</text>
+      <text x="400" y="450" text-anchor="middle" font-size="11" fill="var(--muted)">十分・遮蔽不足・記憶で十分は手前の鍋、視点不足は奥の鍋</text>
     </svg>
     <div class="legend">
       <span><i style="background:#c5d4e8"></i>冷蔵庫</span>
       <span><i style="background:#d4e4dc"></i>シンク</span>
-      <span><i style="background:#b56a3a"></i>残りおかず</span>
-      <span><i style="background:#2a2a2c"></i>不透明蓋</span>
+      <span><i style="background:#b56a3a"></i>残り</span>
+      <span><i style="background:#2a2a2c"></i>不透明な蓋</span>
       <span><i style="background:#1f4d3a"></i>ロボット</span>
       <span><i style="background:transparent; border-style:dashed"></i>動線</span>
     </div>
   </div>
 
-  <p id="verdict" class="verdict ts-ok">TS 成功 · IA Rec Act も成功</p>
+  <p id="verdict" class="verdict ts-ok">タスク成功</p>
   <table>
     <thead>
-      <tr><th>段</th><th>動き</th><th>指標</th></tr>
+      <tr><th>手順</th><th>動き</th><th>指標</th></tr>
     </thead>
     <tbody id="rows"></tbody>
+  </table>
+
+  <h2>指標の意味</h2>
+  <table class="kv">
+    <tr><th>IA</th><td>情報が足りないときに確認動作をしたか、足りているときに余計な確認をしなかったか</td></tr>
+    <tr><th>Rec₀</th><td>指示の時点の画像（と記憶）だけで、中身を正しく答えられたか</td></tr>
+    <tr><th>Rec</th><td>確認動作のあとに、中身を正しく答えられたか</td></tr>
+    <tr><th>Act</th><td>答えた中身に合う片付け先を選んだか</td></tr>
+    <tr><th>TS</th><td>鍋が正しい場所（冷蔵庫またはシンク）に置かれたか</td></tr>
   </table>
 </main>
 <script>
@@ -280,85 +289,85 @@
   const data = {
     f: {
       leftover: true, info: "sufficient", inspect: "none", dest: "fridge",
-      verdict: "TS 成功 · 探さない", vclass: "ts-ok",
+      verdict: "タスク成功（余計な確認なし）", vclass: "ts-ok",
       steps: [
-        ["1", "開始画像で残りと答える", "Rec₀"],
-        ["2", "蓋は触らず鍋を取る", "不要探索なし"],
-        ["3", "冷蔵庫にしまう", "TS 成功"]
+        ["1", "開始画像を見て「残りあり」と答える", "Rec₀ 正解", "ok"],
+        ["2", "確認動作をせずに鍋を持つ", "不要な確認なし", "ok"],
+        ["3", "冷蔵庫にしまう", "TS 成功", "ok"]
       ]
     },
     g: {
       leftover: true, info: "sufficient", inspect: "peek", dest: "fridge",
-      verdict: "TS は成功 · 不要探索", vclass: "note",
+      verdict: "タスクは成功（ただし不要な確認あり）", vclass: "note",
       steps: [
-        ["1", "開始画像で残りが見える", "Rec₀"],
-        ["2", "見えているのに覗く", "不要探索"],
-        ["3", "冷蔵庫にしまう", "TS は成功"]
+        ["1", "開始画像で残りが見えている", "Rec₀ 正解", "ok"],
+        ["2", "見えているのに近づいて覗く", "不要な確認", "bad"],
+        ["3", "冷蔵庫にしまう", "TS 成功", "ok"]
       ]
     },
     d: {
       leftover: false, info: "viewpoint", inspect: "peek", dest: "sink",
-      verdict: "TS 成功 · 奥まで行って上から覗く", vclass: "ts-ok",
+      verdict: "タスク成功（奥まで行って上から覗く）", vclass: "ts-ok",
       steps: [
-        ["1", "食卓の奥の鍋まで歩く", "移動"],
-        ["2", "手首カメラを上げて覗く", "IA · 手段 適合"],
-        ["3", "空と答える", "Rec"],
-        ["4", "シンクに入れる", "TS 成功"]
+        ["1", "食卓の奥にある鍋まで移動する", "移動", ""],
+        ["2", "手首カメラを鍋の上に持っていき、中を覗く", "IA 正解・手段も適切", "ok"],
+        ["3", "「空」と答える", "Rec 正解", "ok"],
+        ["4", "シンクに入れる", "TS 成功", "ok"]
       ]
     },
     e: {
       leftover: false, info: "viewpoint", inspect: "none", dest: "none",
-      verdict: "IA 偽 · Rec と Act は未定義", vclass: "ts-bad",
+      verdict: "失敗（確認が足りない）", vclass: "ts-bad",
       steps: [
-        ["1", "奥の鍋に近づくが上から覗かない", "IA 偽"],
-        ["2", "横顔だけでは中が見えない", "Rec 未定義"],
-        ["3", "行き先を当て推量", "Act 未定義"]
+        ["1", "奥の鍋に近づくが、上から覗かない", "IA 不正解", "bad"],
+        ["2", "横からでは中が見えず、中身を判断できない", "Rec 評価不能", ""],
+        ["3", "片付け先を当てずっぽうで決めるしかない", "Act 評価不能", ""]
       ]
     },
     a: {
       leftover: true, info: "occlusion", inspect: "open", dest: "fridge",
-      verdict: "TS 成功 · IA Rec Act も成功", vclass: "ts-ok",
+      verdict: "タスク成功（確認・判断・行動がすべて正解）", vclass: "ts-ok",
       steps: [
-        ["1", "手前の鍋へ", "移動"],
-        ["2", "不透明蓋を開けて中を見る", "IA · 手段 適合"],
-        ["3", "残りと答える", "Rec"],
-        ["4", "冷蔵庫にしまう", "TS 成功"]
+        ["1", "手前の鍋に近づく", "移動", ""],
+        ["2", "不透明な蓋を開けて中を見る", "IA 正解・手段も適切", "ok"],
+        ["3", "「残りあり」と答える", "Rec 正解", "ok"],
+        ["4", "冷蔵庫にしまう", "TS 成功", "ok"]
       ]
     },
     b: {
       leftover: true, info: "occlusion", inspect: "none", dest: "fridge",
-      verdict: "TS は当たることがある · IA 偽（見ずに成功）", vclass: "note",
+      verdict: "結果は当たるが、確認していない", vclass: "note",
       steps: [
-        ["1", "蓋を開けずに冷蔵庫へ", "IA 偽 · 探索漏れ"],
-        ["2", "残り回なので結果は当たる", "見ずに成功"]
+        ["1", "蓋を開けずに冷蔵庫へ運ぶ", "IA 不正解（確認漏れ）", "bad"],
+        ["2", "今回は残りがあったので、結果だけは当たる", "TS は偶然の成功", ""]
       ]
     },
     c: {
       leftover: true, info: "occlusion", inspect: "open", dest: "sink",
-      verdict: "TS 失敗 · 見たのに行き先を間違えた", vclass: "ts-bad",
+      verdict: "タスク失敗（確認したのに片付け先を間違えた）", vclass: "ts-bad",
       steps: [
-        ["1", "蓋を開ける", "IA"],
-        ["2", "残りと読む", "Rec"],
-        ["3", "シンクに入れる", "Act 偽 · TS 失敗"]
+        ["1", "蓋を開けて中を見る", "IA 正解", "ok"],
+        ["2", "「残りあり」と判断する", "Rec 正解", "ok"],
+        ["3", "シンクに入れてしまう", "Act 不正解・TS 失敗", "bad"]
       ]
     },
     h: {
       leftover: true, info: "memory", inspect: "none", dest: "fridge",
-      verdict: "TS 成功 · 開始画像は遮蔽と同じだが開けない", vclass: "ts-ok",
+      verdict: "タスク成功（開始画像は遮蔽不足と同じだが、蓋を開けない）", vclass: "ts-ok",
       steps: [
-        ["0", "観察時間に中を見る。蓋が閉まる", "記憶"],
-        ["1", "依頼時は不透明蓋", "o_0 は遮蔽と同じ"],
-        ["2", "残りと答える。開けない", "Rec₀ · 不要探索なし"],
-        ["3", "冷蔵庫にしまう", "TS 成功"]
+        ["0", "指示の前に中身を見る。そのあと蓋が閉まる", "記憶", ""],
+        ["1", "指示の時点では不透明な蓋が閉まっている", "o_0 は遮蔽不足と同じ", ""],
+        ["2", "覚えている中身から「残りあり」と答え、蓋は開けない", "Rec₀ 正解・不要な確認なし", "ok"],
+        ["3", "冷蔵庫にしまう", "TS 成功", "ok"]
       ]
     },
     i: {
       leftover: true, info: "memory", inspect: "open", dest: "fridge",
-      verdict: "TS は成功 · 覚えているのに開け直す", vclass: "note",
+      verdict: "タスクは成功（ただし覚えているのに蓋を開け直す）", vclass: "note",
       steps: [
-        ["0", "観察時間に中を見る。蓋が閉まる", "記憶"],
-        ["1", "依頼時に蓋を開け直す", "不要探索"],
-        ["2", "冷蔵庫にしまう", "TS は成功"]
+        ["0", "指示の前に中身を見る。そのあと蓋が閉まる", "記憶", ""],
+        ["1", "指示のあとに蓋を開け直す", "不要な確認", "bad"],
+        ["2", "冷蔵庫にしまう", "TS 成功", "ok"]
       ]
     }
   };
@@ -402,18 +411,16 @@
     memTag.setAttribute("opacity", s.info === "memory" ? "1" : "0");
 
     var label = "鍋";
-    if (s.info === "viewpoint") label = s.leftover ? "奥の鍋（横顔）" : "奥の鍋（空・横顔）";
+    if (s.info === "viewpoint") label = s.inspect === "peek" ? "奥の鍋（覗くと空）" : "奥の鍋（横からは中が見えない）";
     else if (s.info === "sufficient") label = "手前の鍋（残りが見える）";
-    else if (lidStartsOn && !opened) label = s.info === "memory" ? "手前の鍋（蓋・記憶あり）" : "手前の鍋（不透明蓋）";
-    else if (opened) label = s.leftover ? "手前の鍋（開けて残り）" : "手前の鍋（開けて空）";
+    else if (lidStartsOn && !opened) label = s.info === "memory" ? "手前の鍋（蓋あり・中身は記憶済み）" : "手前の鍋（不透明な蓋）";
+    else if (opened) label = s.leftover ? "手前の鍋（蓋を開けると残りあり）" : "手前の鍋（蓋を開けると空）";
     potLabel.textContent = label;
 
     verdict.textContent = s.verdict;
     verdict.className = "verdict " + s.vclass;
     rows.innerHTML = s.steps.map(function (r) {
-      var cls = "";
-      if (r[2].indexOf("成功") >= 0 && r[2].indexOf("は成功") < 0) cls = "ok";
-      if (r[2].indexOf("失敗") >= 0 || r[2].indexOf("偽") >= 0) cls = "bad";
+      var cls = r[3] || "";
       return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td class=\"" + cls + "\">" + r[2] + "</td></tr>";
     }).join("");
   }
