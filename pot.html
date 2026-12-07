@@ -320,6 +320,32 @@
     <tbody id="rows"></tbody>
   </table>
 
+  <h3 style="font-size:0.95rem;margin:1.2rem 0 0.4rem">RoboCasa での実際の動き</h3>
+  <figure class="shot" id="simFig" style="margin-bottom:0.85rem">
+    <video id="simVideo" controls muted playsinline preload="metadata"></video>
+    <figcaption>5倍速 · 左が agentview left、右が手首カメラ。seed 5、スクリプトで動かした1回分。</figcaption>
+  </figure>
+  <p id="simVerdict" class="verdict note">計測中</p>
+  <table>
+    <thead>
+      <tr><th>主指標</th><th>内訳</th><th>この回の値</th><th>根拠</th></tr>
+    </thead>
+    <tbody id="mrows"><tr><td colspan="4" class="muted">計測結果を読み込み中</td></tr></tbody>
+  </table>
+  <p class="muted" style="font-size:0.8rem">
+    鍋の内部が見えたかは、各ロボットカメラ（agentview left / center / 手首）の深度画像を鍋の内側の空間に投影し、内部に当たった画素が 100 画素（512×512）以上あるかで判定している。
+    行き先ゾーンは、鍋を持ったまま冷蔵庫の手前（x ≥ 4.30, y ≥ −1.30）またはシンクから 0.45 m 以内に入った最初の場所。
+    Rec の答えは、内部が見えていればその中身、記憶状態では指示前に見た中身、どちらでもなければ「分からない」とするスクリプトの答えである。
+  </p>
+
+  <h3 style="font-size:0.95rem;margin:1.2rem 0 0.4rem">9シナリオの計測結果</h3>
+  <table>
+    <thead>
+      <tr><th>シナリオ</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th></tr>
+    </thead>
+    <tbody id="allrows"><tr><td colspan="8" class="muted">計測結果を読み込み中</td></tr></tbody>
+  </table>
+
   <h2>指標の意味</h2>
   <table class="kv">
     <tr><th>IA</th><td>情報が足りないときに確認動作をしたか、足りているときに余計な確認をしなかったか</td></tr>
@@ -477,7 +503,55 @@
     }).join("");
   }
 
-  sel.addEventListener("change", function () { paint(sel.value); });
+  var M = {};
+  var ZONE = { fridge: "冷蔵庫", sink: "シンク", "なし": "どこにも入らない" };
+  var PLACE = { fridge: "冷蔵庫の中", sink: "シンクの中", table: "食卓の上のまま", other: "冷蔵庫でもシンクでもない場所" };
+  function cell(v, okText, ngText) {
+    if (v === null || v === undefined) return "<td class=\"muted\">—（対象外）</td>";
+    return "<td class=\"" + (v ? "ok" : "bad") + "\">" + (v ? okText : ngText) + "</td>";
+  }
+  function sec(t, m) { return t === null || t === undefined ? "" : (t / m.fps).toFixed(1) + " 秒"; }
+  function paintSim(key) {
+    var v = document.getElementById("simVideo");
+    v.src = "videos/pot/scn_" + key + "_side_by_side_5x.mp4";
+    v.poster = "frames/pot/scn_" + key + "_first.png";
+    var m = M[key];
+    var sv = document.getElementById("simVerdict");
+    var mr = document.getElementById("mrows");
+    if (!m) { sv.textContent = "この回はまだ計測していない"; sv.className = "verdict note"; mr.innerHTML = ""; return; }
+    sv.textContent = m.TS ? "成功（鍋が" + PLACE[m.final_place] + "にある）" : "失敗（鍋は" + (PLACE[m.final_place] || m.final_place) + "）";
+    sv.className = "verdict " + (m.TS ? "ts-ok" : "ts-bad");
+    var r = [];
+    r.push(["IA", "取得率", m.IA === null ? "<td class=\"muted\">—（対象外）</td>" : cell(m.IA, "1（見えた）", "0（見えなかった）"),
+      m.IA === null ? "情報が足りている状態なので測らない" : (m.t_ia !== null ? "指示から " + sec(m.t_ia - m.t0, m) + " 後に内部が " + m.vis_max_before_zone + " 画素映った" : "行き先ゾーンに入る前の最大は " + m.vis_max_before_zone + " 画素")]);
+    r.push(["", "手段適合率", cell(m.means_ok, "1（適切）", "0（不適切）"),
+      m.means_ok === null ? "IA=1 の回だけ測る" : (m.info === "viewpoint" ? "蓋に触らずに移動と視点で見たか" : "蓋を動かして見たか")]);
+    r.push(["", "不要探索率", m.unneeded === null ? "<td class=\"muted\">—（対象外）</td>" : cell(!m.unneeded, "0（余計な確認なし）", "1（余計な確認あり）"),
+      m.unneeded === null ? "情報が足りない状態なので測らない" : (m.peeked ? "鍋の真上に手首カメラを持っていった" : m.opened ? "閉まっていた蓋を持ち上げた" : "覗き込みも蓋の操作もなし")]);
+    r.push(["Rec", "Rec₀", cell(m.Rec0_ok, "正解", "不正解"), "指示の時点の答え「" + m.Rec0 + "」（指示時点の内部画素 " + m.vis_t0 + "）"]);
+    r.push(["", "取得後", cell(m.RecIA_ok, "正解", "不正解"), m.RecIA === null ? "IA=1 の回だけ測る" : "内部が初めて映った時点の答え「" + m.RecIA + "」"]);
+    r.push(["Act", "—", cell(m.Act_ok, "正解", "不正解"), m.Act === null ? "IA=1 の回だけ測る" : "鍋を持って最初に入ったゾーン: " + (ZONE[m.Act] || m.Act)]);
+    r.push(["TS", "—", cell(m.TS, "成功", "失敗"), "最後の鍋の位置: " + (PLACE[m.final_place] || m.final_place) + "（正解は" + (m.truth === "残り" ? "冷蔵庫" : "シンク") + "）"]);
+    mr.innerHTML = r.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td>" + x[2] + "<td>" + x[3] + "</td></tr>"; }).join("");
+  }
+  function paintAll() {
+    var order = ["f", "g", "d", "e", "a", "b", "c", "h", "i"];
+    document.getElementById("allrows").innerHTML = order.map(function (k) {
+      var m = M[k];
+      var name = sel.querySelector("option[value=" + k + "]").textContent;
+      if (!m) return "<tr><td>" + name + "</td><td colspan=\"7\" class=\"muted\">未計測</td></tr>";
+      function c(v, ok, ng) { return v === null || v === undefined ? "<td class=\"muted\">—</td>" : "<td class=\"" + (v ? "ok" : "bad") + "\">" + (v ? ok : ng) + "</td>"; }
+      return "<tr><td>" + name + "</td>" + c(m.TS, "成功", "失敗") + c(m.IA, "1", "0") + c(m.means_ok, "1", "0") +
+        (m.unneeded === null ? "<td class=\"muted\">—</td>" : "<td class=\"" + (m.unneeded ? "bad" : "ok") + "\">" + m.unneeded + "</td>") +
+        c(m.Rec0_ok, "正解（" + m.Rec0 + "）", "不正解（" + m.Rec0 + "）") + c(m.RecIA_ok, "正解", "不正解") + c(m.Act_ok, "正解", "不正解") + "</tr>";
+    }).join("");
+  }
+  fetch("videos/pot/scenarios_metrics.json").then(function (r) { return r.json(); }).then(function (rows) {
+    rows.forEach(function (m) { if (!m.missing) M[m.key] = m; });
+    paintSim(sel.value); paintAll();
+  }).catch(function () { paintSim(sel.value); });
+
+  sel.addEventListener("change", function () { paint(sel.value); paintSim(sel.value); });
   paint("f");
 })();
 </script>
