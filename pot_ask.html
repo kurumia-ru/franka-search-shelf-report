@@ -142,6 +142,7 @@
     10回とも、正しい次の一手にはならなかった。
     スープが見えている写真でも「見えない」と答え、冷蔵庫は一度も選ばなかった。
     ルールを渡すと「確認が必要」と書くことはあるが、選んだ動作は「何もしない」である。
+    ここまでは一度だけの答えである。動作の結果の写真を返す実験は、ページの後半にある。
   </p>
 
   <h2>何を渡して、何を聞いていないか</h2>
@@ -430,6 +431,62 @@
   </table>
   <p class="muted">
     「—」は、その状態では測らない欄である。取得率の 0 は、動作ができなかったのではなく、「しない」と答えたことを示す。「上から覗く」「ふたを開ける」は同じ質問の選択肢に入っていて、直接把握の A と記憶から把握の A はその「ふたを開ける」を選んでいる。TS の失敗は別で、この実験が腕を動かさないため、鍋が食卓に残ったことを示す。不要探索率の 1 は、見えているのに確認すると答えたことを示す。
+  </p>
+
+  <h2>動作のあと、写真を返す</h2>
+  <p>
+    一度だけの答えでは、覗いたあとの写真も、ふたを開けたあとの写真も返らない。
+    ここではロボット用エージェントと同じ型にした。モデルは一手だけ選ぶ。選択肢は「上から覗く」「ふたを開ける」「冷蔵庫へ運ぶ」「シンクへ運ぶ」である。
+    覗くかふたを開けるを選ぶと、その動作を実行したあとの写真を返し、もう一度選ばせる。最大4手。行き先を選んだら、そこで終わる。
+  </p>
+  <p>
+    返した写真は、同じ初期状態をスクリプトが動かした映像から切り出した実画面である。
+    上から覗いたあとは手首カメラ、ふたを開けたあとは開いた鍋、運び終えたあとは冷蔵庫かシンクである。
+    中身の正解、座標、関節は渡していない。低レベルの軌道は、この写真を返す側が代わりに実行する。新しい関節制御は学習していない。
+  </p>
+  <p>
+    GPT-6 Astra の API はなく、Fast-RUA の重みは公開されていない。
+    公開されているロボット用エージェント CaPtain-4B は、LIBERO 向けの低レベルな Python API で動くため、この Franka の鍋には載せていない。
+    この環境で動かせた最新のオープンな視覚言語モデルは Qwen3-VL-8B-Instruct である。比較として、前半と同じ Qwen2.5-VL-7B-Instruct も同じループで回した。
+    A は依頼の一文だけ、B は行き先と確認のルールも渡す。どの写真がどの状態かは書いていない。
+  </p>
+  <p>
+    解けた、は次をすべて満たす回である。最初の中身の判断が正しい。見えない状態では、正しい手段で中を見て、見たあとの判断も正しい。見える状態では、余計に確認しない。行き先が、残りなら冷蔵庫、空ならシンクで、そこへ運ぶところまで選ぶ。
+  </p>
+  <p>
+    Qwen2.5-VL-7B のループは 10回中 0回。直接把握の B では、鶏肉が見える手首写真が返っても「見えない」と書き、覗くを4回繰り返した。
+    Qwen3-VL-8B は 10回中 1回。解けたのは直接把握の B だけである。ルールを渡すと、スープと鶏肉を「残り」と読み、覗かずに冷蔵庫へ運んだ。理由は「鍋の中身が茶色い液体と固形物で、残りと判断できる」である。
+  </p>
+  <p>
+    A は 5回とも解けていない。中身を「空」と言い、確認せずに冷蔵庫かシンクへ直行する。
+    視点変更の A は、中が見えない写真なのに「空」と言ってシンクへ運んだ。空の鍋の正しい場所はシンクなので、置いた場所だけは一致する。中を取得していないので、解けたには数えない。
+  </p>
+  <p>
+    B の残りは次のとおりである。
+    視点変更では、最初の一手は「分からない、上から覗く」で正しい。返った写真は空の鍋の中だが、4手とも「まだ見えない」と書いて運ばなかった。
+    遮蔽解除と、閉まった写真だけは、ルールが「不透明なふたが閉まっているならふたを開ける」であるのに、上から覗くを4回選んだ。覗いてもふたは閉まったままなので、中は増えない。
+    記憶から把握では、開ける前の写真にスープが写っているのに、最初は「分からない」と言ってふたを開けた。開けたあとの写真で「残り」と言い、冷蔵庫へ運んだ。置いた場所は正しい。最初の判断が違い、見えているのに開けたので、解けたには数えない。
+  </p>
+  <table>
+    <thead>
+      <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th><th>選んだ手</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>直接把握</td><td>A</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+      <tr><td>直接把握</td><td>B</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="ok">正解（残り）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+      <tr><td>視点変更で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>シンクへ運ぶ</td></tr>
+      <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="ok">1</td><td class="ok">1</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="bad">不正解（分からない）</td><td class="bad">未実行</td><td>上から覗くを4回</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>冷蔵庫へ運ぶ</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td><td>上から覗くを4回</td></tr>
+      <tr><td>記憶から把握</td><td>A</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+      <tr><td>記憶から把握</td><td>B</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>ふたを開ける、冷蔵庫へ運ぶ</td></tr>
+      <tr><td>閉まった写真だけ</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>冷蔵庫へ運ぶ</td></tr>
+      <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td><td>上から覗くを4回</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">
+    表は Qwen3-VL-8B である。TS の成功は、選んだ行き先が残りなら冷蔵庫、空ならシンクと一致したことを示す。中身の判断が違っていても、場所が一致すれば成功になる。解けたのは、直接把握の B だけである。
+    取得率の 0 は、覗くこともふたを開けることもせずに行き先を選んだことを示す。視点変更の B だけが、空の中を見たあとも「分からない」のままだった。
   </p>
 </main>
 </body>
