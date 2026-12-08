@@ -11,4 +11,5 @@ GitHub Pages:
 - 箱の裏を探してボウルに置く: https://kurumia-ru.github.io/franka-search-shelf-report/occluded.html
 - カバーをずらして答えて置く: https://kurumia-ru.github.io/franka-search-shelf-report/qa.html
 - 引き出しからスプーンとフォークを探して並べる: https://kurumia-ru.github.io/franka-search-shelf-report/utensils.html
-- この鍋、片付けておいて（4つの情報状態）: https://kurumia-ru.github.io/franka-search-shelf-report/pot.html
+- この鍋、片付けておいて: https://kurumia-ru.github.io/franka-search-shelf-report/pot.html
+- 依頼と写真だけで片付けられるか: https://kurumia-ru.github.io/franka-search-shelf-report/pot_ask.html

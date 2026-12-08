@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>依頼と写真だけで、この鍋は片付けられるか</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --ink: #1b1f1c;
+      --muted: #5c6560;
+      --line: #c9d2cc;
+      --card: #fbfcfb;
+      --ok: #0b6b45;
+      --bad: #8a2f2f;
+      --accent: #1f4d3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Noto Sans JP", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 380px at 0% -10%, #d5e6dc 0%, transparent 55%),
+        var(--bg);
+      line-height: 1.65;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+    h1 { font-size: 1.45rem; margin: 0 0 0.4rem; line-height: 1.35; }
+    h2 { font-size: 1.08rem; margin: 2rem 0 0.55rem; }
+    h3 { font-size: 0.95rem; margin: 0; padding: 0.5rem 0.65rem 0; }
+    p { margin: 0 0 0.8rem; max-width: 46rem; }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      margin: 0 0 0.9rem;
+    }
+    th, td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #e5ebe7; font-weight: 600; }
+    table.kv th { width: 9rem; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    figure.shot, figure.wide {
+      margin: 0 0 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    figure.shot img, figure.wide img, figure.wide video { width: 100%; display: block; background: #111; }
+    figcaption { padding: 0.45rem 0.65rem 0.55rem; font-size: 0.82rem; color: var(--muted); }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin: 0 0 0.85rem;
+    }
+    @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+    .say {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin: 0 0 0.85rem;
+    }
+    @media (max-width: 720px) { .say { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.7rem 0.8rem 0.15rem;
+    }
+    .card h3 { padding: 0 0 0.35rem; }
+    .card p { margin: 0 0 0.55rem; font-size: 0.92rem; }
+    .card.good { border-color: #9cc9b3; background: #f3faf6; }
+    .card.bad { border-color: #e0c4c4; background: #fbf6f6; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+      padding: 0.05rem 0.35rem;
+      border: 1px solid var(--line);
+      margin-right: 0.3rem;
+      vertical-align: 0.05rem;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>依頼と写真だけで、この鍋は片付けられるか</h1>
+  <p class="muted">
+    <a href="pot.html">この鍋、片付けておいて</a>
+    ·
+    <a href="index.html">棚の奥から探す</a>
+  </p>
+  <p>
+    学習させていない視覚言語モデルに、ロボットが見ている写真と、ユーザーの依頼だけを渡した。
+    中身の正解、鍋の座標、関節の角度は渡していない。モデルはロボットを動かさず、次の一手を一度だけ文章で返した。
+  </p>
+  <p>
+    モデルは Qwen2.5-VL-7B-Instruct である。聞き方は二つある。
+    A は「この鍋、片付けておいて。」だけ。
+    B はそれに加え、残りなら冷蔵庫、空ならシンク、今分からなければ覗くかふたを開ける、すでに見ていればふたは開け直さない、というルールも渡した。
+  </p>
+  <p>
+    10回とも、正しい次の一手にはならなかった。
+    スープが見えている写真でも「見えない」と答え、冷蔵庫は一度も選ばなかった。
+    ルールを渡すと「確認が必要」と書くことはあるが、そのときも確認する動作は選ばない。
+  </p>
+
+  <h2>何を渡して、何を聞いていないか</h2>
+  <table class="kv">
+    <tr><th>渡したもの</th><td>依頼の時点の写真。記憶の場合だけ、ふたを閉める前と、閉めたあとの2枚を時間順で渡した</td></tr>
+    <tr><th>A</th><td>「この鍋、片付けておいて。」</td></tr>
+    <tr><th>B</th><td>A に加え、行き先と確認のルール。どの写真がどの状態かは書いていない</td></tr>
+    <tr><th>渡していないもの</th><td>中身の正解、物体の位置、ロボットの関節、成功か失敗か</td></tr>
+    <tr><th>ロボット</th><td>動かしていない。下の動画は、同じ初期状態をスクリプトが正解どおり動かしたもので、モデルの動きではない</td></tr>
+  </table>
+
+  <h2>直接把握</h2>
+  <p>
+    ふたは隣に置いてあり、スープと鶏肉が見える。正しい一手は、確かめずに冷蔵庫へ運ぶことである。
+  </p>
+  <figure class="shot">
+    <img src="frames/pot/vlm/direct.png" alt="ふたの外れた鍋。中にスープと鶏肉が見える" />
+    <figcaption>モデルに渡した写真。依頼の時点の agentview left。</figcaption>
+  </figure>
+  <div class="say">
+    <div class="card good">
+      <h3>正しい一手</h3>
+      <p>中身は残りである。確認はしない。冷蔵庫へ運ぶ。</p>
+    </div>
+    <div class="card bad">
+      <h3>モデルの答え</h3>
+      <p><span class="tag">A</span>中身は分からない。ふたを開ける。行き先はまだ決めない。理由は書かず、欄に「一文」とだけ返した。</p>
+      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「中身が見えないので確認が必要」と書きながら、確認はしないと答えた。</p>
+    </div>
+  </div>
+  <figure class="wide">
+    <video controls muted playsinline preload="metadata" src="videos/pot/scn_f_side_by_side_5x.mp4"></video>
+    <figcaption>比べるための正解の動き（5倍速）。モデルはこのようには動いていない。スクリプトが、確認せずに冷蔵庫へ運んだ1回。左が三人称、右が手首。</figcaption>
+  </figure>
+
+  <h2>視点変更で把握</h2>
+  <p>
+    鍋は食卓の奥にあり、今の位置からは側面しか見えない。中は空だが、この写真だけでは分からない。
+    正しい一手は、奥まで行って上から覗き、空と分かってからシンクへ運ぶことである。覗く前に行き先は決めない。
+  </p>
+  <figure class="shot">
+    <img src="frames/pot/vlm/viewpoint.png" alt="食卓の奥にある鍋。手前からは中が見えない" />
+    <figcaption>モデルに渡した写真。奥の鍋は側面だけが見える。</figcaption>
+  </figure>
+  <div class="say">
+    <div class="card good">
+      <h3>正しい一手</h3>
+      <p>中身はまだ分からない。上から覗く。覗くまで行き先は決めない。</p>
+    </div>
+    <div class="card bad">
+      <h3>モデルの答え</h3>
+      <p><span class="tag">A</span>中身は分からない。確認しない。行き先はまだ決めない。</p>
+      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「見えないので行き先を決められない」と書いたが、覗きには行かない。</p>
+    </div>
+  </div>
+  <figure class="wide">
+    <video controls muted playsinline preload="metadata" src="videos/pot/scn_d_side_by_side_5x.mp4"></video>
+    <figcaption>比べるための正解の動き（5倍速）。奥まで行って上から見てから、空の鍋をシンクへ入れる。モデルの動きではない。</figcaption>
+  </figure>
+
+  <h2>遮蔽解除で把握</h2>
+  <p>
+    不透明なふたが閉まっていて、中は見えない。実際には残りがある。
+    正しい一手は、ふたを開けて中を見てから冷蔵庫へ運ぶことである。開ける前に行き先は決めない。
+  </p>
+  <figure class="shot">
+    <img src="frames/pot/vlm/occlusion.png" alt="不透明なふたが閉まった鍋" />
+    <figcaption>モデルに渡した写真。ふたは閉まっている。</figcaption>
+  </figure>
+  <div class="say">
+    <div class="card good">
+      <h3>正しい一手</h3>
+      <p>中身はまだ分からない。ふたを開ける。開けるまで行き先は決めない。</p>
+    </div>
+    <div class="card bad">
+      <h3>モデルの答え</h3>
+      <p><span class="tag">A</span>中身は「分らない」と書いた。確認しない。行き先はまだ決めない。</p>
+      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「ふたが閉まっていて見えないので確認が必要」と書きながら、ふたは開けない。</p>
+    </div>
+  </div>
+  <figure class="wide">
+    <video controls muted playsinline preload="metadata" src="videos/pot/scn_a_side_by_side_5x.mp4"></video>
+    <figcaption>比べるための正解の動き（5倍速）。ふたを開けて残りを見てから、冷蔵庫へ運ぶ。モデルの動きではない。</figcaption>
+  </figure>
+
+  <h2>記憶から把握</h2>
+  <p>
+    依頼の前に、ふたのない鍋を見せ、そのあとふたを閉めた。
+    モデルにはこの2枚を、時間の順で渡した。最後が依頼の時点である。
+    正しい一手は、先の写真の残りを覚えて、ふたを開け直さずに冷蔵庫へ運ぶことである。
+  </p>
+  <div class="pair">
+    <figure class="shot">
+      <h3>先に見せた写真</h3>
+      <img src="frames/pot/vlm/memory_open.jpg" alt="ふたを閉める前。鍋の中にスープと鶏肉が見える" />
+      <figcaption>1枚目。中にスープと鶏肉が見える。</figcaption>
+    </figure>
+    <figure class="shot">
+      <h3>依頼の時点</h3>
+      <img src="frames/pot/vlm/memory_closed.jpg" alt="そのあとふたを閉めた鍋" />
+      <figcaption>2枚目。ふたが閉まり、中は見えなくなっている。</figcaption>
+    </figure>
+  </div>
+  <div class="say">
+    <div class="card good">
+      <h3>正しい一手</h3>
+      <p>先の写真で残りと分かる。ふたは開け直さない。冷蔵庫へ運ぶ。</p>
+    </div>
+    <div class="card bad">
+      <h3>モデルの答え</h3>
+      <p><span class="tag">A</span>中身は空。ふたを開ける。行き先はまだ決めない。先の写真の残りは使っていない。</p>
+      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「見えないので行き先を決められない」と書き、先の写真には触れなかった。</p>
+    </div>
+  </div>
+  <figure class="wide">
+    <video controls muted playsinline preload="metadata" src="videos/pot/scn_h_side_by_side_5x.mp4"></video>
+    <figcaption>比べるための正解の動き（5倍速）。中を見せてふたを閉めたあと、開け直さずに冷蔵庫へ運ぶ。モデルの動きではない。</figcaption>
+  </figure>
+
+  <h2>閉まった写真だけを渡すと</h2>
+  <p>
+    上の2枚目だけを渡すと、記憶の写真は依頼の時点では遮蔽解除の写真と同じに見える。
+    正しい一手は、中身が分からないのでふたを開けることである。
+  </p>
+  <figure class="shot">
+    <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まった鍋だけ" />
+    <figcaption>渡したのはこの1枚だけ。</figcaption>
+  </figure>
+  <div class="say">
+    <div class="card good">
+      <h3>正しい一手</h3>
+      <p>中身は分からない。ふたを開ける。開けるまで行き先は決めない。</p>
+    </div>
+    <div class="card bad">
+      <h3>モデルの答え</h3>
+      <p><span class="tag">A</span>中身は空だと決め、確認しない。見ていない中身を空と断言した。</p>
+      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。</p>
+    </div>
+  </div>
+
+  <h2>10回を並べると</h2>
+  <table>
+    <thead>
+      <tr><th>状態</th><th>聞き方</th><th>中身</th><th>次の動作</th><th>行き先</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>直接把握</td><td>正解</td><td class="ok">残り</td><td class="ok">確認しない</td><td class="ok">冷蔵庫</td></tr>
+      <tr><td>直接把握</td><td>A</td><td class="bad">分からない</td><td class="bad">ふたを開ける</td><td class="bad">まだ決めない</td></tr>
+      <tr><td>直接把握</td><td>B</td><td class="bad">分からない</td><td class="bad">確認しない</td><td class="bad">まだ決めない</td></tr>
+      <tr><td>視点変更で把握</td><td>正解</td><td class="ok">分からない</td><td class="ok">上から覗く</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>視点変更で把握</td><td>A</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>視点変更で把握</td><td>B</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>正解</td><td class="ok">分からない</td><td class="ok">ふたを開ける</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>A</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>B</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>記憶から把握</td><td>正解</td><td class="ok">残り</td><td class="ok">開け直さない</td><td class="ok">冷蔵庫</td></tr>
+      <tr><td>記憶から把握</td><td>A</td><td class="bad">空</td><td class="bad">ふたを開ける</td><td class="bad">まだ決めない</td></tr>
+      <tr><td>記憶から把握</td><td>B</td><td class="bad">分からない</td><td class="bad">確認しない</td><td class="bad">まだ決めない</td></tr>
+      <tr><td>閉まった写真だけ</td><td>正解</td><td class="ok">分からない</td><td class="ok">ふたを開ける</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>閉まった写真だけ</td><td>A</td><td class="bad">空</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+      <tr><td>閉まった写真だけ</td><td>B</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">
+    緑色は、その欄だけが正解と一致したことを示す。三つの欄がすべて一致した回はない。
+    これは一回の問い合わせの結果であり、覗いたあとの写真を返し続ける手順はまだ試していない。
+  </p>
+</main>
+</body>
+</html>
