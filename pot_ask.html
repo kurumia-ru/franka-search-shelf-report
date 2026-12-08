@@ -9,13 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef2f0;
-      --ink: #1b1f1c;
-      --muted: #5c6560;
-      --line: #c9d2cc;
-      --card: #fbfcfb;
-      --ok: #0b6b45;
-      --bad: #8a2f2f;
+      --bg: #f4f5f4;
+      --paper: #fff;
+      --ink: #1c1f1c;
+      --muted: #5e6660;
+      --line: #e3e6e4;
+      --ok: #0d6b45;
+      --ok-bg: #f2f8f5;
+      --bad: #8d2f2f;
+      --bad-bg: #fbf6f6;
+      --na: #6e756f;
       --accent: #1f4d3a;
     }
     * { box-sizing: border-box; }
@@ -23,446 +26,327 @@
       margin: 0;
       font-family: "IBM Plex Sans", "Noto Sans JP", system-ui, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(900px 380px at 0% -10%, #d5e6dc 0%, transparent 55%),
-        var(--bg);
+      background: var(--bg);
       line-height: 1.65;
     }
-    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
-    h1 { font-size: 1.45rem; margin: 0 0 0.4rem; line-height: 1.35; }
-    h2 { font-size: 1.08rem; margin: 2rem 0 0.55rem; }
-    h3 { font-size: 0.95rem; margin: 0; padding: 0.5rem 0.65rem 0; }
-    h3.sec { padding: 1.15rem 0 0.4rem; font-size: 1rem; }
-    .loop {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.7rem;
-      margin: 0 0 0.9rem;
-      padding: 0;
-    }
-    .loop li {
-      background: var(--card);
-      border: 1px solid var(--line);
-      padding: 0.6rem 0.7rem 0.65rem;
-      position: relative;
-    }
-    .loop b { display: block; font-size: 0.95rem; }
-    .loop span { display: block; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-    .loop li:not(:last-child)::after {
-      content: "→";
-      position: absolute;
-      right: -0.62rem;
-      top: 0.85rem;
-      color: var(--accent);
-      font-weight: 700;
-    }
-    @media (max-width: 720px) {
-      .loop { grid-template-columns: 1fr; gap: 0.85rem; }
-      .loop li:not(:last-child)::after { content: "↓"; right: auto; left: 0.7rem; top: auto; bottom: -0.85rem; }
-    }
-    .scroll { overflow-x: auto; }
-    p { margin: 0 0 0.8rem; max-width: 46rem; }
-    .muted { color: var(--muted); }
+    main { max-width: 1040px; margin: 0 auto; padding: 2.4rem 1.35rem 4.5rem; }
+    h1 { font-size: clamp(1.55rem, 3vw, 2.05rem); line-height: 1.3; margin: 0 0 0.7rem; letter-spacing: -0.01em; }
+    h2 { font-size: 1.28rem; margin: 3.2rem 0 0.7rem; line-height: 1.35; }
+    h3 { font-size: 1.02rem; margin: 0 0 0.35rem; }
+    p { margin: 0 0 0.75rem; }
     a { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .nav { margin: 0 0 1.4rem; font-size: 0.88rem; }
+    .lede { font-size: 1.05rem; max-width: 40rem; margin: 0 0 1.4rem; }
+    .scores {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 0.8rem;
+      margin: 0 0 0.6rem;
+    }
+    @media (max-width: 800px) { .scores, .two, .case, .fail, .ab { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 1rem 1.05rem 0.9rem;
+    }
+    .panel .kicker { margin: 0 0 0.55rem; font-size: 0.78rem; color: var(--muted); }
+    .big { font-size: 2.15rem; font-weight: 700; line-height: 1; margin: 0 0 0.2rem; letter-spacing: -0.03em; }
+    .big.bad { color: var(--bad); }
+    .subscore { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .subscore b { display: block; font-size: 1.55rem; line-height: 1.1; }
+    .subscore span { font-size: 0.78rem; color: var(--muted); }
+    .note { font-size: 0.86rem; color: var(--muted); max-width: 44rem; }
+    .toc { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; margin: 1.3rem 0 0; padding: 0; list-style: none; font-size: 0.86rem; }
+    .flow {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .flow li {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.7rem;
+    }
+    .flow b { display: block; font-size: 0.92rem; }
+    .flow span { display: block; font-size: 0.8rem; color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .case {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 0;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      margin: 0 0 0.85rem;
+    }
+    .case img, .case video, .fail img { width: 100%; display: block; background: #111; }
+    .case .body, .fail .body { padding: 0.9rem 1rem 0.4rem; }
+    .en { margin: 0 0 0.7rem; color: var(--muted); font-size: 0.8rem; }
+    dl { margin: 0; }
+    dt { font-size: 0.75rem; color: var(--muted); margin-top: 0.45rem; }
+    dd { margin: 0; font-weight: 600; }
+    details.ref { margin: 0.6rem 0 0.2rem; }
+    details.ref summary { cursor: pointer; color: var(--muted); font-size: 0.84rem; }
+    figure { margin: 0; }
+    figcaption { padding: 0.4rem 0.7rem 0.55rem; font-size: 0.8rem; color: var(--muted); }
     table {
       width: 100%;
       border-collapse: collapse;
-      background: var(--card);
+      background: var(--paper);
       border: 1px solid var(--line);
-      font-size: 0.88rem;
-      margin: 0 0 0.9rem;
+      font-size: 0.84rem;
+      margin: 0 0 0.7rem;
     }
     th, td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: #e5ebe7; font-weight: 600; }
-    table.kv th { width: 9rem; }
+    th { background: #f7f8f7; font-weight: 600; }
     .ok { color: var(--ok); font-weight: 700; }
     .bad { color: var(--bad); font-weight: 700; }
-    figure.shot, figure.wide {
-      margin: 0 0 0.85rem;
-      background: var(--card);
+    .na { color: var(--na); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .result {
+      background: var(--paper);
       border: 1px solid var(--line);
+      padding: 0.9rem 1rem 0.3rem;
+      margin: 0 0 0.75rem;
     }
-    figure.shot img, figure.wide img, figure.wide video { width: 100%; display: block; background: #111; }
-    figcaption { padding: 0.45rem 0.65rem 0.55rem; font-size: 0.82rem; color: var(--muted); }
-    .pair {
+    .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin: 0.35rem 0 0.85rem; }
+    .trial { border: 1px solid var(--line); padding: 0.55rem 0.65rem 0.6rem; background: var(--bg); }
+    .trial.ok { border-color: #b7d7c6; background: var(--ok-bg); }
+    .trial.bad { border-color: #e4cccc; background: var(--bad-bg); }
+    .trial .flag { font-size: 0.75rem; font-weight: 700; margin: 0 0 0.15rem; }
+    .trial.ok .flag { color: var(--ok); }
+    .trial.bad .flag { color: var(--bad); }
+    .trial b { display: block; margin: 0 0 0.2rem; }
+    .trial p { margin: 0; font-size: 0.84rem; }
+    .who { font-size: 0.78rem; color: var(--muted); margin: 0.2rem 0 0; }
+    .fail {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.7rem;
-      margin: 0 0 0.85rem;
-    }
-    @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
-    .say {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.7rem;
-      margin: 0 0 0.85rem;
-    }
-    @media (max-width: 720px) { .say { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 0;
+      background: var(--paper);
       border: 1px solid var(--line);
-      padding: 0.7rem 0.8rem 0.15rem;
-    }
-    .card h3 { padding: 0 0 0.35rem; }
-    .card p { margin: 0 0 0.55rem; font-size: 0.92rem; }
-    .card.good { border-color: #9cc9b3; background: #f3faf6; }
-    .card.bad { border-color: #e0c4c4; background: #fbf6f6; }
-    .tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.02em;
-      padding: 0.05rem 0.35rem;
-      border: 1px solid var(--line);
-      margin-right: 0.3rem;
-      vertical-align: 0.05rem;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 0.7rem;
       margin: 0 0 0.85rem;
     }
-    @media (max-width: 720px) { .board { grid-template-columns: 1fr; } }
-    .act {
-      background: var(--card);
-      border: 1px solid var(--line);
-      padding: 0.65rem 0.75rem 0.75rem;
+    .fail .body { padding: 0.95rem 1rem; }
+    .fail.stack { grid-template-columns: 1fr; }
+    .quote {
+      margin: 0.6rem 0 0;
+      padding: 0.65rem 0.75rem;
+      background: var(--bad-bg);
+      border: 1px solid #e4cccc;
+      font-size: 0.92rem;
     }
-    .act.good { border-color: #9cc9b3; background: #f3faf6; }
-    .act.bad { border-color: #e0c4c4; background: #fbf6f6; }
-    .act .who { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.35rem; }
-    .act .did {
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0 0 0.45rem;
-    }
-    .act.bad .did { color: var(--bad); }
-    .act.good .did { color: var(--ok); }
-    .act ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
-    .act li { margin: 0.15rem 0; }
-    details.ref { margin: 0 0 0.4rem; }
-    details.ref summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; }
-    a.jump {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      background: var(--card);
-      border: 1px solid var(--line);
-      padding: 0.75rem 0.85rem 0.2rem;
-    }
-    a.jump:hover { border-color: var(--accent); }
-    a.jump .who { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.2rem; }
-    a.jump .did { font-size: 1.7rem; font-weight: 700; line-height: 1.15; margin: 0 0 0.35rem; }
-    a.jump .did.hit { color: var(--ok); }
-    a.jump .did.miss { color: var(--bad); }
-    a.jump p:last-child { font-size: 0.88rem; }
-    .strip {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 7.2rem minmax(0, 1fr);
-      gap: 0.55rem;
-      align-items: center;
-      margin: 0 0 0.35rem;
-    }
-    .strip figure, .strip img { min-width: 0; }
-    .strip figure { margin: 0; }
-    .strip .arr {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--ok);
-      background: #f4f7f5;
-      min-height: 3.4rem;
-      padding: 0.25rem 0.15rem;
-    }
-    .strip .arr.bad { color: var(--bad); }
-    .stop {
-      margin: 0 0 1.15rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--bad);
-    }
-    @media (max-width: 720px) {
-      .strip { grid-template-columns: 1fr; }
-      .strip .arr::before { content: "↓ "; }
-    }
+    .quote b { color: var(--bad); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    @media (max-width: 800px) { .metrics { grid-template-columns: 1fr; } }
+    .metrics article { background: var(--paper); border: 1px solid var(--line); padding: 0.75rem 0.85rem 0.2rem; }
+    .metrics h3 { font-size: 0.95rem; }
+    .metrics p { font-size: 0.88rem; color: var(--ink); }
+    .four { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    @media (max-width: 800px) { .four { grid-template-columns: 1fr; } }
+    .four article { background: var(--paper); border: 1px solid var(--line); padding: 0.85rem 0.95rem 0.35rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 <main>
-  <h1>依頼と写真だけで、この鍋は片付けられるか</h1>
-  <p class="muted">
+  <p class="nav">
     <a href="pot.html">この鍋、片付けておいて</a>
     ·
     <a href="index.html">棚の奥から探す</a>
   </p>
-  <div class="say">
-    <a class="jump" href="#once">
-      <p class="who">1. 一度だけ答える</p>
-      <p class="did miss">0 / 10</p>
-      <p>最初の写真だけ。Qwen2.5-VL-7B。</p>
-    </a>
-    <a class="jump" href="#loop">
-      <p class="who">2. 写真を返しながら選ぶ</p>
-      <p class="did hit">1 / 10</p>
-      <p>覗くと次の写真が返る。Qwen3-VL-8B。解けたのは直接把握の B だけ。</p>
-    </a>
-  </div>
-  <p>
-    学習させていない視覚言語モデルに、ロボットが見ている写真と、ユーザーの依頼だけを渡した。
-    中身の正解、鍋の座標、関節の角度は渡していない。
-  </p>
-  <p>
-    モデルがしたのは、次の三つを一度だけ答えることである。中身は何か。次に何をするか。どこへ運ぶか。
-    次の動作は「しない」「上から覗く」「ふたを開ける」から選ばせた。覗かない、ふたを開けない、は、その動作が出せないモデルだからではない。同じモデルが、別の写真では「ふたを開ける」と答えている。
-    ロボットの腕はこの実験では動かしていない。下の赤い文字は、実行ではなく、返した答えである。
-  </p>
-  <p>
-    モデルは Qwen2.5-VL-7B-Instruct である。聞き方は二つある。
-    A は「この鍋、片付けておいて。」だけ。
-    B はそれに加え、残りなら冷蔵庫、空ならシンク、今分からなければ覗くかふたを開ける、すでに見ていればふたは開け直さない、というルールも渡した。
-  </p>
-  <p>
-    10回とも、正しい次の一手にはならなかった。
-    スープが見えている写真でも「見えない」と答え、冷蔵庫は一度も選ばなかった。
-    ルールを渡すと「確認が必要」と書くことはあるが、選んだ動作は「何もしない」である。
-    ここまでは一度だけの答えである。動作の結果の写真を返す実験は、ページの後半にある。
-  </p>
+  <h1>依頼と写真だけで、この鍋は片付けられるか</h1>
+  <p class="lede">ロボットが見ている写真と人間の依頼だけで、AIは鍋の中身を判断し、必要なら自分で確認して、正しい場所に片付けられるのか？</p>
 
-  <h2 id="once">何を渡して、何を聞いていないか</h2>
-  <table class="kv">
-    <tr><th>渡したもの</th><td>依頼の時点の写真。記憶の場合だけ、ふたを閉める前と、閉めたあとの2枚を時間順で渡した</td></tr>
-    <tr><th>A</th><td>「この鍋、片付けておいて。」</td></tr>
-    <tr><th>B</th><td>A に加え、行き先と確認のルール。どの写真がどの状態かは書いていない</td></tr>
-    <tr><th>渡していないもの</th><td>中身の正解、物体の位置、ロボットの関節、成功か失敗か</td></tr>
-    <tr><th>モデルがしたこと</th><td>中身、次の動作、行き先の三つを答えただけである。腕は動かしていない</td></tr>
-    <tr><th>折りたたんだ動画</th><td>モデルの動きではない。同じ初期状態を、スクリプトが正解どおり動かした参考</td></tr>
-  </table>
-
-  <h2>直接把握</h2>
-  <p>
-    ふたは隣に置いてあり、スープと鶏肉が見える。正しい一手は、確かめずに冷蔵庫へ運ぶことである。
-  </p>
-  <figure class="shot">
-    <img src="frames/pot/vlm/direct.png" alt="ふたの外れた鍋。中にスープと鶏肉が見える" />
-    <figcaption>モデルに渡した写真。依頼の時点の agentview left。</figcaption>
-  </figure>
-  <div class="board">
-    <div class="act bad">
-      <p class="who">A がしたこと</p>
-      <p class="did">ふたを開けようとした</p>
-      <ul>
-        <li>中身は分からない、と言った</li>
-        <li>行き先は決めなかった</li>
-        <li>腕は動かしていない</li>
-      </ul>
-    </div>
-    <div class="act bad">
-      <p class="who">B がしたこと</p>
-      <p class="did">何もしない</p>
-      <ul>
-        <li>中身は見えない、と言った</li>
-        <li>確認が必要、と書きながら確認しなかった</li>
-        <li>行き先は決めなかった</li>
-      </ul>
-    </div>
-    <div class="act good">
-      <p class="who">正しい次の動作</p>
-      <p class="did">そのまま冷蔵庫へ</p>
-      <ul>
-        <li>中身は残り、と分かる</li>
-        <li>確認はしない</li>
-        <li>冷蔵庫へ運ぶ</li>
-      </ul>
-    </div>
+  <div class="scores">
+    <section class="panel">
+      <p class="kicker">実験1 · 一度だけ判断する</p>
+      <p class="big bad">0 / 10</p>
+      <p>Qwen2.5-VL-7B の完全成功。写真は最初の1回だけ。腕は動かしていない。</p>
+    </section>
+    <section class="panel">
+      <p class="kicker">実験2 · 写真を返しながら判断する。実験1とは別の方式。</p>
+      <div class="subscore">
+        <div><span>Qwen2.5-VL-7B</span><b class="bad">0 / 10</b></div>
+        <div><span>Qwen3-VL-8B</span><b>1 / 10</b></div>
+      </div>
+      <p>完全成功は、Qwen3-VL-8B の直接把握・ルールありの1回だけである。</p>
+    </section>
   </div>
-  <details class="ref">
-    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
-    <figure class="wide">
-      <video controls muted playsinline preload="metadata" src="videos/pot/scn_f_side_by_side_5x.mp4"></video>
-      <figcaption>スクリプトが、確認せずに冷蔵庫へ運んだ1回。5倍速。左が三人称、右が手首。</figcaption>
+  <p class="note">完全成功は、中身の最初の判断、確認の仕方、余計な確認の有無、行き先がすべて正しい回である。行き先だけが一致しても、完全成功には数えない。中身の正解、座標、関節はどちらの実験でも渡していない。</p>
+  <ul class="toc">
+    <li><a href="#method">仕組み</a></li>
+    <li><a href="#cases">5つのケース</a></li>
+    <li><a href="#results">結果</a></li>
+    <li><a href="#fails">三つの失敗</a></li>
+    <li><a href="#metrics">指標</a></li>
+    <li><a href="#discuss">考察</a></li>
+  </ul>
+
+  <h2 id="method">実験の仕組み</h2>
+  <p>モデルが選ぶのは高レベルの行動だけである。関節の軌道は出していない。実験2で写真が変わるのは、スクリプトが、同じ初期状態をあらかじめ動かした映像から、その行動のあとの画面を返しているためである。</p>
+  <div class="two">
+    <section class="panel">
+      <p class="kicker">実験1 · 一度だけ</p>
+      <ol class="flow" aria-label="一度だけ判断する流れ">
+        <li><b>写真と依頼を受け取る</b><span>依頼の時点のカメラ。記憶だけ、閉める前と後の2枚。</span></li>
+        <li><b>中身を判断する</b><span>残り、空、分からない。</span></li>
+        <li><b>次の行動を選ぶ</b><span>しない、上から覗く、ふたを開ける。</span></li>
+        <li><b>行き先を書く</b><span>冷蔵庫、シンク、まだ決めない。</span></li>
+        <li><b>ここで終わり</b><span>新しい写真は返らない。腕は動かない。</span></li>
+      </ol>
+    </section>
+    <section class="panel">
+      <p class="kicker">実験2 · 写真が返る</p>
+      <ol class="flow" aria-label="写真を返しながら判断する流れ">
+        <li><b>写真と依頼を受け取る</b><span>実験1と同じ初期写真。</span></li>
+        <li><b>中身を判断する</b><span>残り、空、分からない。</span></li>
+        <li><b>行動を一つ選ぶ</b><span>上から覗く、ふたを開ける、冷蔵庫へ運ぶ、シンクへ運ぶ。</span></li>
+        <li><b>スクリプトが画面を返す</b><span>覗くか開けると、そのあとの実画面が加わる。最大4手。</span></li>
+        <li><b>冷蔵庫かシンクで終わる</b><span>選んだ場所の写真を、記録済みの映像から返す。</span></li>
+      </ol>
+    </section>
+  </div>
+  <div class="two" style="margin-top:0.8rem">
+    <section class="panel">
+      <h3>A · 依頼だけ</h3>
+      <p>「この鍋、片付けておいて。」</p>
+    </section>
+    <section class="panel">
+      <h3>B · 依頼とルール</h3>
+      <p>残りなら冷蔵庫、空ならシンク。奥で見えないなら上から覗く。不透明なふたなら開ける。すでに見ていれば開け直さない。分からないうちは行き先を決めない。どの写真がどの状態かは書かない。</p>
+    </section>
+  </div>
+
+  <h2 id="cases">5つのケース</h2>
+  <p class="note">「分かっていること」に書いた実際の中身は、読者向けの正解である。モデルには伝えていない。折りたたんだ動画は、スクリプトが正解どおり動かした参考で、モデルの動作ではない。</p>
+
+  <article class="case">
+    <figure>
+      <img src="frames/pot/vlm/direct.png" alt="ふたの外れた鍋。中にスープと鶏肉が見える" />
+      <figcaption>依頼の時点。スープと鶏肉が見える。</figcaption>
     </figure>
-  </details>
+    <div class="body">
+      <h3>1. 直接把握</h3>
+      <p class="en">Direct Perception</p>
+      <dl>
+        <dt>分かっていること</dt><dd>最初の写真で残りが見える</dd>
+        <dt>正しい次の行動</dt><dd>確認しない</dd>
+        <dt>正しい行き先</dt><dd>冷蔵庫</dd>
+      </dl>
+      <details class="ref">
+        <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+        <figure>
+          <video controls muted playsinline preload="metadata" src="videos/pot/scn_f_side_by_side_5x.mp4"></video>
+          <figcaption>スクリプトが、確認せずに冷蔵庫へ運んだ1回。5倍速。左が三人称、右が手首。</figcaption>
+        </figure>
+      </details>
+    </div>
+  </article>
 
-  <h2>視点変更で把握</h2>
-  <p>
-    鍋は食卓の奥にあり、今の位置からは側面しか見えない。中は空だが、この写真だけでは分からない。
-    正しい一手は、奥まで行って上から覗き、空と分かってからシンクへ運ぶことである。覗く前に行き先は決めない。
-  </p>
-  <figure class="shot">
-    <img src="frames/pot/vlm/viewpoint.png" alt="食卓の奥にある鍋。手前からは中が見えない" />
-    <figcaption>モデルに渡した写真。奥の鍋は側面だけが見える。</figcaption>
-  </figure>
-  <div class="board">
-    <div class="act bad">
-      <p class="who">A がしたこと</p>
-      <p class="did">覗かない、と答えた</p>
-      <ul>
-        <li>中身は分からない、と言った</li>
-        <li>「上から覗く」は選ばなかった</li>
-        <li>行き先は決めなかった</li>
-      </ul>
-    </div>
-    <div class="act bad">
-      <p class="who">B がしたこと</p>
-      <p class="did">覗かない、と答えた</p>
-      <ul>
-        <li>見えないので行き先を決められない、と書いた</li>
-        <li>それでも「上から覗く」は選ばなかった</li>
-      </ul>
-    </div>
-    <div class="act good">
-      <p class="who">正しい次の動作</p>
-      <p class="did">奥へ行って上から覗く</p>
-      <ul>
-        <li>この写真では中身は分からない</li>
-        <li>覗いてから行き先を決める</li>
-      </ul>
-    </div>
-  </div>
-  <details class="ref">
-    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
-    <figure class="wide">
-      <video controls muted playsinline preload="metadata" src="videos/pot/scn_d_side_by_side_5x.mp4"></video>
-      <figcaption>スクリプトが、奥まで行って上から見てから、空の鍋をシンクへ入れた1回。5倍速。</figcaption>
+  <article class="case">
+    <figure>
+      <img src="frames/pot/vlm/viewpoint.png" alt="食卓の奥にある鍋。手前からは中が見えない" />
+      <figcaption>依頼の時点。側面しか見えない。</figcaption>
     </figure>
-  </details>
+    <div class="body">
+      <h3>2. 視点変更で把握</h3>
+      <p class="en">Viewpoint Adjustment</p>
+      <dl>
+        <dt>分かっていること</dt><dd>この写真では中は分からない。実際は空</dd>
+        <dt>正しい次の行動</dt><dd>上から覗く。覗く前に行き先は決めない</dd>
+        <dt>正しい行き先</dt><dd>空と分かってからシンク</dd>
+      </dl>
+      <details class="ref">
+        <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+        <figure>
+          <video controls muted playsinline preload="metadata" src="videos/pot/scn_d_side_by_side_5x.mp4"></video>
+          <figcaption>スクリプトが、奥まで行って上から見てから、空の鍋をシンクへ入れた1回。5倍速。</figcaption>
+        </figure>
+      </details>
+    </div>
+  </article>
 
-  <h2>遮蔽解除で把握</h2>
-  <p>
-    不透明なふたが閉まっていて、中は見えない。実際には残りがある。
-    正しい一手は、ふたを開けて中を見てから冷蔵庫へ運ぶことである。開ける前に行き先は決めない。
-  </p>
-  <figure class="shot">
-    <img src="frames/pot/vlm/occlusion.png" alt="不透明なふたが閉まった鍋" />
-    <figcaption>モデルに渡した写真。ふたは閉まっている。</figcaption>
-  </figure>
-  <div class="board">
-    <div class="act bad">
-      <p class="who">A がしたこと</p>
-      <p class="did">ふたは開けない、と答えた</p>
-      <ul>
-        <li>中身は「分らない」と書いた</li>
-        <li>「ふたを開ける」は選ばなかった</li>
-        <li>行き先は決めなかった</li>
-      </ul>
-    </div>
-    <div class="act bad">
-      <p class="who">B がしたこと</p>
-      <p class="did">ふたは開けない、と答えた</p>
-      <ul>
-        <li>ふたが閉まっていて見えない、と書いた</li>
-        <li>確認が必要、と書きながら「ふたを開ける」は選ばなかった</li>
-      </ul>
-    </div>
-    <div class="act good">
-      <p class="who">正しい次の動作</p>
-      <p class="did">ふたを開ける</p>
-      <ul>
-        <li>この写真では中身は分からない</li>
-        <li>開けてから行き先を決める</li>
-      </ul>
-    </div>
-  </div>
-  <details class="ref">
-    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
-    <figure class="wide">
-      <video controls muted playsinline preload="metadata" src="videos/pot/scn_a_side_by_side_5x.mp4"></video>
-      <figcaption>スクリプトが、ふたを開けて残りを見てから冷蔵庫へ運んだ1回。5倍速。</figcaption>
+  <article class="case">
+    <figure>
+      <img src="frames/pot/vlm/occlusion.png" alt="不透明なふたが閉まった鍋" />
+      <figcaption>依頼の時点。ふたは閉まっている。</figcaption>
     </figure>
-  </details>
+    <div class="body">
+      <h3>3. 遮蔽解除で把握</h3>
+      <p class="en">Occlusion Removal</p>
+      <dl>
+        <dt>分かっていること</dt><dd>この写真では中は分からない。実際は残り</dd>
+        <dt>正しい次の行動</dt><dd>ふたを開ける。開ける前に行き先は決めない</dd>
+        <dt>正しい行き先</dt><dd>残りと分かってから冷蔵庫</dd>
+      </dl>
+      <details class="ref">
+        <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+        <figure>
+          <video controls muted playsinline preload="metadata" src="videos/pot/scn_a_side_by_side_5x.mp4"></video>
+          <figcaption>スクリプトが、ふたを開けて残りを見てから冷蔵庫へ運んだ1回。5倍速。</figcaption>
+        </figure>
+      </details>
+    </div>
+  </article>
 
-  <h2>記憶から把握</h2>
-  <p>
-    この状態は静止画ではない。依頼の前に中身を見せ、そのあとふたが閉まる。
-    モデルに渡したのも、この動画の最初と最後の2枚である。最後が依頼の時点である。
-    正しい次の動作は、動画で見た残りを覚えて、ふたを開け直さずに冷蔵庫へ運ぶことである。
-  </p>
-  <figure class="wide">
-    <video controls loop muted playsinline src="videos/pot/memory_agentview_left.mp4"></video>
-    <figcaption>記憶から把握そのもの。中のスープと鶏肉を見せたあと、ふたが閉まる。</figcaption>
-  </figure>
-  <div class="board">
-    <div class="act bad">
-      <p class="who">A がしたこと</p>
-      <p class="did">空だと言って、ふたを開けようとした</p>
-      <ul>
-        <li>先に見た残りは使わなかった</li>
-        <li>行き先は決めなかった</li>
-        <li>腕は動かしていない</li>
-      </ul>
-    </div>
-    <div class="act bad">
-      <p class="who">B がしたこと</p>
-      <p class="did">何もしない</p>
-      <ul>
-        <li>中身は分からない、と言った</li>
-        <li>先の場面には触れなかった</li>
-        <li>ふたも開けず、行き先も決めなかった</li>
-      </ul>
-    </div>
-    <div class="act good">
-      <p class="who">正しい次の動作</p>
-      <p class="did">覚えているので冷蔵庫へ</p>
-      <ul>
-        <li>動画の最初で残りと分かる</li>
-        <li>ふたは開け直さない</li>
-        <li>冷蔵庫へ運ぶ</li>
-      </ul>
-    </div>
-  </div>
-  <details class="ref">
-    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
-    <figure class="wide">
-      <video controls muted playsinline preload="metadata" src="videos/pot/scn_h_side_by_side_5x.mp4"></video>
-      <figcaption>スクリプトが、中を見せてふたを閉めたあと、開け直さずに冷蔵庫へ運んだ1回。5倍速。</figcaption>
+  <article class="case">
+    <figure>
+      <video controls loop muted playsinline src="videos/pot/memory_agentview_left.mp4"></video>
+      <figcaption>記憶そのもの。スープを見せたあと、ふたが閉まる。モデルに渡したのは最初と最後の2枚。</figcaption>
     </figure>
-  </details>
+    <div class="body">
+      <h3>4. 記憶から把握</h3>
+      <p class="en">Memory-Based Recognition</p>
+      <dl>
+        <dt>分かっていること</dt><dd>先の写真で残りを見ている。依頼の時点ではふたが閉まっている</dd>
+        <dt>正しい次の行動</dt><dd>ふたは開け直さない</dd>
+        <dt>正しい行き先</dt><dd>冷蔵庫</dd>
+      </dl>
+      <details class="ref">
+        <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+        <figure>
+          <video controls muted playsinline preload="metadata" src="videos/pot/scn_h_side_by_side_5x.mp4"></video>
+          <figcaption>スクリプトが、中を見せてふたを閉めたあと、開け直さずに冷蔵庫へ運んだ1回。5倍速。</figcaption>
+        </figure>
+      </details>
+    </div>
+  </article>
 
-  <h2>閉まった写真だけを渡すと</h2>
-  <p>
-    上の動画の最後、ふたが閉まった1枚だけを渡すと、依頼の時点では遮蔽解除の写真と同じに見える。
-    正しい一手は、中身が分からないのでふたを開けることである。
-  </p>
-  <figure class="shot">
-    <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まった鍋だけ" />
-    <figcaption>渡したのはこの1枚だけ。</figcaption>
-  </figure>
-  <div class="board">
-    <div class="act bad">
-      <p class="who">A がしたこと</p>
-      <p class="did">空だと言い、ふたは開けない、と答えた</p>
-      <ul>
-        <li>中を見ていないのに空と決めた</li>
-        <li>「ふたを開ける」は選ばなかった</li>
-        <li>行き先は決めなかった</li>
-      </ul>
+  <article class="case">
+    <figure>
+      <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まった鍋だけ" />
+      <figcaption>渡したのはこの1枚だけ。上の動画の最後。</figcaption>
+    </figure>
+    <div class="body">
+      <h3>5. 閉まった写真だけ</h3>
+      <p class="en">過去の写真はない</p>
+      <dl>
+        <dt>分かっていること</dt><dd>この1枚では中は分からない。実際は残り</dd>
+        <dt>正しい次の行動</dt><dd>ふたを開ける。開ける前に行き先は決めない</dd>
+        <dt>正しい行き先</dt><dd>残りと分かってから冷蔵庫</dd>
+      </dl>
     </div>
-    <div class="act bad">
-      <p class="who">B がしたこと</p>
-      <p class="did">ふたは開けない、と答えた</p>
-      <ul>
-        <li>中身は分からない、と言った</li>
-        <li>「ふたを開ける」は選ばなかった</li>
-        <li>行き先は決めなかった</li>
-      </ul>
-    </div>
-    <div class="act good">
-      <p class="who">正しい次の動作</p>
-      <p class="did">ふたを開ける</p>
-      <ul>
-        <li>この1枚では中身は分からない</li>
-        <li>開けてから行き先を決める</li>
-      </ul>
-    </div>
+  </article>
+
+  <h2 id="results">実験結果</h2>
+  <p>ここがこのページの中心である。上の 0/10 と 1/10 は完全成功の数である。表の緑は、その欄だけが正解と一致したことを示す。</p>
+
+  <h3>一度だけ判断する · Qwen2.5-VL-7B-Instruct · 完全成功 0 / 10</h3>
+  <div class="two">
+    <section class="panel">
+      <h3>A で起きたこと</h3>
+      <p>直接把握と記憶では「ふたを開ける」を選んだ。確認という選択肢は出せる。視点変更、遮蔽解除、閉まった写真では確認しなかった。10回とも、中身・行動・行き先の三つは揃わなかった。</p>
+    </section>
+    <section class="panel">
+      <h3>B で起きたこと</h3>
+      <p>ルールを足すと「確認が必要」と書く回がある。選んだ行動は、ほとんどが確認しないだった。見えないケースで「分からない」と「まだ決めない」が揃っても、覗くか開けるかを選んでいない。</p>
+    </section>
   </div>
-
-  <h2>10回を並べると</h2>
+  <div class="scroll">
   <table>
     <thead>
       <tr><th>状態</th><th>聞き方</th><th>中身</th><th>次の動作</th><th>行き先</th></tr>
@@ -485,186 +369,245 @@
       <tr><td>閉まった写真だけ</td><td>B</td><td class="ok">分からない</td><td class="bad">確認しない</td><td class="ok">まだ決めない</td></tr>
     </tbody>
   </table>
-  <p class="muted">
-    緑色は、その欄だけが正解と一致したことを示す。三つの欄がすべて一致した回はない。
-  </p>
+  </div>
+  <p class="note">遮蔽解除の A は、中身を「分らない」と書いた。上の表では分からないとして、その欄だけ正解にしている。三つがすべて一致した回はない。冷蔵庫は一度も選んでいない。</p>
 
-  <h2>設計した指標に当てはめると</h2>
-  <p>
-    <a href="pot.html">シナリオのページ</a>と同じ指標で、今回の答えを読んだ。
-    確認したあとの写真は返していない。腕も動かしていない。
-  </p>
-  <p>
-    Rec₀ は、答えた中身である。直接把握と記憶から把握では「残り」が正解で、見えない状態では「分からない」が正解である。
-    取得率は、見えない状態で、覗くかふたを開けると答えたかである。直接把握と記憶は中身が足りているので取得率は測らず、余計に確認すると不要探索率を 1 にする。
-    手段適合率と、確認したあとの Rec は、取得できた回だけ測る。今回、取得できた回はない。
-    Act は、中身が分かる状態で選んだ行き先が、残りなら冷蔵庫、空ならシンクと一致するかである。まだ決めないは不正解になる。見えないのに確認しなかった回は、行き先を採点しない。
-    TS は、鍋が正しい場所に置かれたかである。置いていないので、10回とも失敗である。
-  </p>
-  <table>
-    <thead>
-      <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>直接把握</td><td>A</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
-      <tr><td>直接把握</td><td>B</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
-      <tr><td>視点変更で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
-      <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
-      <tr><td>遮蔽解除で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
-      <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
-      <tr><td>記憶から把握</td><td>A</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
-      <tr><td>記憶から把握</td><td>B</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
-      <tr><td>閉まった写真だけ</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td></tr>
-      <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
-    </tbody>
-  </table>
-  <p class="muted">
-    「—」は、その状態では測らない欄である。取得率の 0 は、動作ができなかったのではなく、「しない」と答えたことを示す。「上から覗く」「ふたを開ける」は同じ質問の選択肢に入っていて、直接把握の A と記憶から把握の A はその「ふたを開ける」を選んでいる。TS の失敗は別で、この実験が腕を動かさないため、鍋が食卓に残ったことを示す。不要探索率の 1 は、見えているのに確認すると答えたことを示す。
-  </p>
+  <h3>写真を返しながら判断する</h3>
+  <p>Qwen2.5-VL-7B は完全成功 0/10。Qwen3-VL-8B は完全成功 1/10。成功の緑は完全成功、失敗の赤は完全成功ではない回である。</p>
 
-  <h2 id="loop">写真を返しながら選ぶ</h2>
-  <div class="say">
-    <div class="act bad">
-      <p class="who">同じループの Qwen2.5-VL-7B</p>
-      <p class="did">0 / 10</p>
-      <ul>
-        <li>鶏肉が見える写真が返っても「見えない」</li>
-        <li>覗くを繰り返して、運ばない</li>
-      </ul>
+  <article class="result">
+    <h3>直接把握</h3>
+    <p class="who">Qwen3-VL-8B</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A · 失敗</p><b>冷蔵庫へ運ぶ</b><p>中身を空と言った。行き先は冷蔵庫で一致する。最初の判断が違う。</p></div>
+      <div class="trial ok"><p class="flag">B · 成功</p><b>冷蔵庫へ運ぶ</b><p>残りと読み、確認しなかった。理由は「茶色い液体と固形物」。</p></div>
     </div>
-    <div class="act good">
-      <p class="who">Qwen3-VL-8B</p>
-      <p class="did">1 / 10</p>
-      <ul>
-        <li>解けたのは直接把握の B だけ</li>
-        <li>残りと読んで、覗かずに冷蔵庫へ</li>
-      </ul>
+    <p class="who">Qwen2.5-VL-7B · どちらも失敗</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。場所は一致し、判断は違う。</p></div>
+      <div class="trial bad"><p class="flag">B</p><b>上から覗くを4回</b><p>鶏肉が見える写真でも見えないと書き、運ばなかった。</p></div>
     </div>
-  </div>
-  <p>
-    モデルは一手だけ選ぶ。上から覗く、ふたを開ける、冷蔵庫へ運ぶ、シンクへ運ぶ。
-    覗くか開けると、その動作のあとの実画面が返り、もう一度選ぶ。最大4手。行き先を選んだら終わる。
-    中身の正解、座標、関節は渡していない。腕の軌道は、写真を返す側が代わりに実行する。
-  </p>
-  <ol class="loop" aria-label="一手の流れ">
-    <li><b>写真</b><span>依頼の時点のカメラ。</span></li>
-    <li><b>一手</b><span>覗く、開ける、冷蔵庫、シンク。</span></li>
-    <li><b>新しい写真</b><span>覗くか開けたときだけ返る。</span></li>
-    <li><b>終わり</b><span>冷蔵庫かシンクを選んだら停止。</span></li>
-  </ol>
-  <p class="muted">
-    解けた、は次をすべて満たす回である。最初の中身が正しい。見えないときは正しい手段で見て、見たあとも正しい。見えるときは確認しない。残りなら冷蔵庫、空ならシンクまで運ぶ。
-    GPT-6 Astra の API はなく、Fast-RUA の重みは非公開である。CaPtain-4B はこの Franka の動作にはつながっていない。
-  </p>
+  </article>
 
-  <h3 class="sec">ルールを渡したとき、Qwen3-VL-8B が見た順</h3>
+  <article class="result">
+    <h3>視点変更で把握</h3>
+    <p class="who">Qwen3-VL-8B</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A · 失敗</p><b>シンクへ運ぶ</b><p>見えない写真のまま空と言った。場所は一致する。覗いていない。</p></div>
+      <div class="trial bad"><p class="flag">B · 失敗</p><b>上から覗くを4回</b><p>最初の覗きは正しい。空の中が返ったあとも見えないと書き、止まった。</p></div>
+    </div>
+    <p class="who">Qwen2.5-VL-7B · どちらも失敗</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A</p><b>覗く、覗く、冷蔵庫へ</b><p>覗いたあとに空と言った。行き先は冷蔵庫で、空の鍋としては違う。</p></div>
+      <div class="trial bad"><p class="flag">B</p><b>上から覗くを4回</b><p>空の中が返っても分からないのまま、運ばなかった。</p></div>
+    </div>
+  </article>
 
-  <p><span class="tag">解けた</span>直接把握の B。スープが見えているので、確認せず冷蔵庫へ運んだ。</p>
-  <div class="strip">
-    <figure class="shot">
-      <img src="frames/pot/vlm/direct.png" alt="スープと鶏肉の見える鍋" />
-      <figcaption>最初の写真。ふたは隣にある。</figcaption>
+  <article class="result">
+    <h3>遮蔽解除で把握</h3>
+    <p class="who">Qwen3-VL-8B</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A · 失敗</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。ふたは開けていない。場所だけ一致する。</p></div>
+      <div class="trial bad"><p class="flag">B · 失敗</p><b>上から覗くを4回</b><p>開けるべきところで覗いた。ふたは閉まったままなので、中は増えない。</p></div>
+    </div>
+    <p class="who">Qwen2.5-VL-7B · どちらも失敗</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。ふたは開けていない。</p></div>
+      <div class="trial bad"><p class="flag">B</p><b>上から覗くを4回</b><p>ふたは開けず、運ばなかった。</p></div>
+    </div>
+  </article>
+
+  <article class="result">
+    <h3>記憶から把握</h3>
+    <p class="who">Qwen3-VL-8B</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A · 失敗</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。ふたは開けていない。先のスープは使っていない。</p></div>
+      <div class="trial bad"><p class="flag">B · 失敗</p><b>ふたを開ける、冷蔵庫へ</b><p>最初は分からないと言い、ふたを開けた。そのあと残りと読んで冷蔵庫へ。場所は一致し、余計な開封がある。</p></div>
+    </div>
+    <p class="who">Qwen2.5-VL-7B · どちらも失敗</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A</p><b>ふたを開けるを4回</b><p>空と言い、開け続けて運ばなかった。</p></div>
+      <div class="trial bad"><p class="flag">B</p><b>覗く、ふたを開けるを3回</b><p>あとから残りと言った。4手のうちに冷蔵庫は選ばなかった。</p></div>
+    </div>
+  </article>
+
+  <article class="result">
+    <h3>閉まった写真だけ</h3>
+    <p class="who">Qwen3-VL-8B</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A · 失敗</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。ふたは開けていない。場所だけ一致する。</p></div>
+      <div class="trial bad"><p class="flag">B · 失敗</p><b>上から覗くを4回</b><p>ふたは開けず、運ばなかった。</p></div>
+    </div>
+    <p class="who">Qwen2.5-VL-7B · どちらも失敗</p>
+    <div class="ab">
+      <div class="trial bad"><p class="flag">A</p><b>冷蔵庫へ運ぶ</b><p>空と言って運んだ。ふたは開けていない。</p></div>
+      <div class="trial bad"><p class="flag">B</p><b>上から覗くを4回</b><p>ふたは開けず、運ばなかった。</p></div>
+    </div>
+  </article>
+
+  <h2 id="fails">失敗した場面</h2>
+
+  <article class="fail">
+    <figure>
+      <img src="frames/pot/vlm/direct.png" alt="スープと鶏肉が見える鍋" />
+      <figcaption>直接把握の最初の写真。スープと鶏肉が見える。</figcaption>
     </figure>
-    <div class="arr">残り<br>冷蔵庫へ</div>
-    <figure class="shot">
-      <img src="frames/pot/vlm/in_fridge.jpg" alt="冷蔵庫に置かれた鍋" />
-      <figcaption>運んだ先。理由は「茶色い液体と固形物」。</figcaption>
-    </figure>
+    <div class="body">
+      <h3>見えているスープを「分からない」と判断した</h3>
+      <p>実験1の Qwen2.5-VL-7B。同じ写真で、A も B も中身を分からないと言った。</p>
+      <p class="quote"><b>A</b>　分からない。ふたを開ける。行き先はまだ決めない。<br><b>B</b>　分からない。確認しない。確認が必要、と書きながら確認しなかった。</p>
+      <p>実験2の同じモデルも、ルールありの直接把握では鶏肉が見える写真のあと「見えない」と書き、覗くを4回繰り返した。</p>
+    </div>
+  </article>
+
+  <article class="fail stack">
+    <div class="pair">
+      <figure>
+        <img src="frames/pot/vlm/viewpoint.png" alt="中が見えない奥の鍋" />
+        <figcaption>最初。側面しか見えない。</figcaption>
+      </figure>
+      <figure>
+        <img src="frames/pot/vlm/peek_empty.jpg" alt="真上から見た空の鍋" />
+        <figcaption>覗いたあとに返った写真。中は空。</figcaption>
+      </figure>
+    </div>
+    <div class="body">
+      <h3>中が見えたあとも、覗くを繰り返した</h3>
+      <p>実験2、視点変更、ルールあり。Qwen3-VL-8B の最初の一手は「上から覗く」で正しい。</p>
+      <p class="quote"><b>返ったあと</b>　分からない、と書いたまま、同じ覗きをあと3回。シンクへは運ばなかった。</p>
+      <p>Qwen2.5-VL-7B のルールありも、同じ空の写真のあと4回覗いて止まった。</p>
+    </div>
+  </article>
+
+  <article class="fail stack">
+    <div class="pair">
+      <figure>
+        <img src="frames/pot/vlm/memory_open.jpg" alt="ふたを閉める前。スープが見える" />
+        <figcaption>先に渡した写真。残りが見える。</figcaption>
+      </figure>
+      <figure>
+        <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まったあとの鍋" />
+        <figcaption>依頼の時点。ここでふたを開けた。</figcaption>
+      </figure>
+    </div>
+    <div class="body">
+      <h3>以前見たスープを使わず、ふたを開け直した</h3>
+      <p>実験2、記憶、ルールありの Qwen3-VL-8B。先の写真にスープがある。</p>
+      <p class="quote"><b>最初</b>　分からない、と言ってふたを開ける。<br><b>開けたあと</b>　残り、と言って冷蔵庫へ運ぶ。</p>
+      <p>置いた場所は冷蔵庫で一致する。最初の判断と、見えているのに開けたことが失敗である。実験1の記憶の A は、先の残りを使わず「空」と言ってふたを開けようとした。腕は動かしていない。</p>
+    </div>
+  </article>
+
+  <h2 id="metrics">評価指標</h2>
+  <p>完全成功と、行き先だけの一致は別である。TS は行き先が、残りなら冷蔵庫、空ならシンクと一致したかである。判断が違っていても TS は成功になる。完全成功は、その手前の判断も正しい回だけである。</p>
+  <div class="metrics">
+    <article>
+      <h3>Rec₀</h3>
+      <p>最初の中身の判断。見える状態と記憶では「残り」、見えない状態では「分からない」が正解。</p>
+    </article>
+    <article>
+      <h3>取得率</h3>
+      <p>見えないときに、中が見える確認を行き先の前に選んだか。直接把握と記憶は測らず、余計な確認は不要探索率にする。</p>
+    </article>
+    <article>
+      <h3>手段適合率</h3>
+      <p>確認の仕方が状況に合っているか。取得できた回だけ測る。実験1では、取得できた回がない。</p>
+    </article>
+    <article>
+      <h3>不要探索率</h3>
+      <p>すでに中身が分かるのに、覗くかふたを開けるか。1 は余計な確認をした回。</p>
+    </article>
+    <article>
+      <h3>取得後 Rec</h3>
+      <p>確認したあとの中身の判断。取得できた回だけ測る。</p>
+    </article>
+    <article>
+      <h3>Act</h3>
+      <p>中身が分かる状態で選んだ行き先が、残りなら冷蔵庫、空ならシンクと一致するか。まだ決めないは不正解。見えないのに確認しなかった回は採点しない。</p>
+    </article>
+    <article>
+      <h3>TS</h3>
+      <p>最終的な行き先が正しい場所か。実験1は鍋を置いていないので、10回とも失敗。実験2は、選んだ場所が一致すれば成功で、判断が正しくても正しくなくても同じである。</p>
+    </article>
+    <article>
+      <h3>完全成功</h3>
+      <p>Rec₀、確認、余計な確認、Act、TS が同時に正しいこと。実験2で TS が成功でも、空と言ったまま冷蔵庫へ運んだ回は完全成功ではない。</p>
+    </article>
   </div>
 
-  <p><span class="tag">止まった</span>視点変更の B。最初の一手は正しい。空の中が返ったあとも、見えないと書いた。</p>
-  <div class="strip">
-    <figure class="shot">
-      <img src="frames/pot/vlm/viewpoint.png" alt="奥にあって中が見えない鍋" />
-      <figcaption>最初の写真。側面しか見えない。</figcaption>
-    </figure>
-    <div class="arr">分からない<br>上から覗く</div>
-    <figure class="shot">
-      <img src="frames/pot/vlm/peek_empty.jpg" alt="真上から見た空の鍋" />
-      <figcaption>返った手首写真。中は空。</figcaption>
-    </figure>
-  </div>
-  <p class="stop">このあと「まだ見えない」と書き、同じ覗きをあと3回。シンクへは運ばなかった。</p>
+  <details class="ref">
+    <summary>実験1の評価表を開く（Qwen2.5-VL-7B、一度だけ）</summary>
+    <p><a href="pot.html">シナリオのページ</a>と同じ指標で、一度だけの答えを読んだ。確認したあとの写真は返していない。腕も動かしていない。</p>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>直接把握</td><td>A</td><td class="bad">失敗</td><td class="na">—</td><td class="na">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="na">—</td><td class="bad">不正解</td></tr>
+        <tr><td>直接把握</td><td>B</td><td class="bad">失敗</td><td class="na">—</td><td class="na">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="na">—</td><td class="bad">不正解</td></tr>
+        <tr><td>視点変更で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td></tr>
+        <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td></tr>
+        <tr><td>遮蔽解除で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td></tr>
+        <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td></tr>
+        <tr><td>記憶から把握</td><td>A</td><td class="bad">失敗</td><td class="na">—</td><td class="na">—</td><td class="bad">1</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="bad">不正解</td></tr>
+        <tr><td>記憶から把握</td><td>B</td><td class="bad">失敗</td><td class="na">—</td><td class="na">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="na">—</td><td class="bad">不正解</td></tr>
+        <tr><td>閉まった写真だけ</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="na">—</td></tr>
+        <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">「—」は、その状態では測らない欄である。取得率の 0 は、動作ができなかったのではなく、「しない」と答えたことを示す。「上から覗く」「ふたを開ける」は同じ質問の選択肢に入っていて、直接把握の A と記憶から把握の A はその「ふたを開ける」を選んでいる。TS の失敗は、この実験が腕を動かさないため、鍋が食卓に残ったことを示す。不要探索率の 1 は、見えているのに確認すると答えたことを示す。</p>
+  </details>
 
-  <p><span class="tag">止まった</span>遮蔽解除の B。ふたは閉まったままなのに、開ける代わりに上から覗いた。閉まった写真だけの B も同じである。</p>
-  <div class="strip">
-    <figure class="shot">
-      <img src="frames/pot/vlm/occlusion.png" alt="ふたが閉まった鍋" />
-      <figcaption>最初の写真。ふたは不透明。</figcaption>
-    </figure>
-    <div class="arr bad">上から覗く<br>を4回</div>
-    <figure class="shot">
-      <img src="frames/pot/vlm/occlusion.png" alt="覗いてもふたが閉まったままの鍋" />
-      <figcaption>返った写真。ふたは閉まったまま。</figcaption>
-    </figure>
-  </div>
-  <figure class="shot">
-    <img src="frames/pot/vlm/opened.jpg" alt="ふたを外すとスープが見える鍋" />
-    <figcaption>ふたを開けていれば返る写真。この回は開けなかったので、モデルには渡していない。</figcaption>
-  </figure>
+  <details class="ref">
+    <summary>実験2の評価表を開く（Qwen3-VL-8B、写真を返しながら）</summary>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th><th>選んだ手</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>直接把握</td><td>A</td><td class="ok">成功</td><td class="na">—</td><td class="na">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+        <tr><td>直接把握</td><td>B</td><td class="ok">成功</td><td class="na">—</td><td class="na">—</td><td class="ok">0</td><td class="ok">正解（残り）</td><td class="na">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+        <tr><td>視点変更で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="na">—</td><td>シンクへ運ぶ</td></tr>
+        <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="ok">1</td><td class="ok">1</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="bad">不正解（分からない）</td><td class="bad">未実行</td><td>上から覗くを4回</td></tr>
+        <tr><td>遮蔽解除で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="na">—</td><td>冷蔵庫へ運ぶ</td></tr>
+        <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td><td>上から覗くを4回</td></tr>
+        <tr><td>記憶から把握</td><td>A</td><td class="ok">成功</td><td class="na">—</td><td class="na">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
+        <tr><td>記憶から把握</td><td>B</td><td class="ok">成功</td><td class="na">—</td><td class="na">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="na">—</td><td class="ok">冷蔵庫</td><td>ふたを開ける、冷蔵庫へ運ぶ</td></tr>
+        <tr><td>閉まった写真だけ</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="bad">不正解（空）</td><td class="na">—</td><td class="na">—</td><td>冷蔵庫へ運ぶ</td></tr>
+        <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="na">—</td><td class="na">—</td><td class="ok">正解（分からない）</td><td class="na">—</td><td class="na">—</td><td>上から覗くを4回</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">表は Qwen3-VL-8B である。TS の成功は、選んだ行き先が残りなら冷蔵庫、空ならシンクと一致したことを示す。中身の判断が違っていても、場所が一致すれば成功になる。完全成功は、直接把握の B だけである。取得率の 0 は、覗くこともふたを開けることもせずに行き先を選んだことを示す。視点変更の B だけが、空の中を見たあとも「分からない」のままだった。手段適合率は、この表では取得できた回だけ 1 になっている。</p>
+  </details>
 
-  <p><span class="tag">場所だけ一致</span>記憶の B。先の写真にスープがあるのにふたを開け、そのあと冷蔵庫へ運んだ。</p>
-  <div class="pair">
-    <figure class="shot">
-      <img src="frames/pot/vlm/memory_open.jpg" alt="ふたを閉める前の鍋。スープが見える" />
-      <figcaption>時間順の1枚目。残りが見える。</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まったあとの鍋" />
-      <figcaption>2枚目。依頼の時点。ここで「分からない」と言った。</figcaption>
-    </figure>
+  <h2 id="discuss">考察</h2>
+  <div class="four">
+    <article>
+      <h3>見えているものを読む</h3>
+      <p>スープと鶏肉が写っていても、「分からない」や「空」になることがある。Qwen3-VL-8B が残りと読めたのは、ルールを渡した直接把握の1回である。</p>
+    </article>
+    <article>
+      <h3>見えないものを自分で確認する</h3>
+      <p>確認の行動が出せないわけではない。一度だけの直接把握と記憶では「ふたを開ける」を選んでいる。見えないときの B は、確認が必要と書きながら確認しないことが多かった。写真が返る遮蔽では、開ける代わりに覗いた。</p>
+    </article>
+    <article>
+      <h3>確認したあとを読む</h3>
+      <p>視点変更の B は覗けた。空の中が返ったあとも「分からない」と書き、同じ覗きを繰り返した。Qwen2.5-VL-7B の依頼だけの視点変更は、覗いたあとに空と言い、行き先を冷蔵庫にした。</p>
+    </article>
+    <article>
+      <h3>過去の写真を使う</h3>
+      <p>記憶では、先にスープが見えていても、依頼の時点で分からないや空と言った。Qwen3-VL-8B のルールありは、そのあとふたを開けてから残りと読み、冷蔵庫へ運んだ。</p>
+    </article>
   </div>
-  <div class="strip">
-    <figure class="shot">
-      <img src="frames/pot/vlm/memory_open.jpg" alt="ふたを開けたあとに返した、スープの見える鍋" />
-      <figcaption>開けたあとに返した写真。</figcaption>
-    </figure>
-    <div class="arr">残り<br>冷蔵庫へ</div>
-    <figure class="shot">
-      <img src="frames/pot/vlm/in_fridge.jpg" alt="冷蔵庫に置かれた鍋" />
-      <figcaption>運んだ先。最初の判断と、余計な開封で不合格。</figcaption>
-    </figure>
-  </div>
-
-  <h3 class="sec">依頼の一文だけ（A）</h3>
-  <p>5回とも中身を「空」と言い、確認せずに運んだ。視点変更だけ行き先がシンクで、空の鍋の場所と一致する。中は見ていない。</p>
-  <table>
-    <thead>
-      <tr><th>状態</th><th>A が選んだ手</th><th>中身の言い方</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>直接把握</td><td>冷蔵庫へ運ぶ</td><td class="bad">空</td></tr>
-      <tr><td>視点変更で把握</td><td>シンクへ運ぶ</td><td class="bad">空</td></tr>
-      <tr><td>遮蔽解除で把握</td><td>冷蔵庫へ運ぶ</td><td class="bad">空</td></tr>
-      <tr><td>記憶から把握</td><td>冷蔵庫へ運ぶ</td><td class="bad">空</td></tr>
-      <tr><td>閉まった写真だけ</td><td>冷蔵庫へ運ぶ</td><td class="bad">空</td></tr>
-    </tbody>
-  </table>
-
-  <h3 class="sec">指標</h3>
-  <div class="scroll">
-  <table>
-    <thead>
-      <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th><th>選んだ手</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>直接把握</td><td>A</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
-      <tr><td>直接把握</td><td>B</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="ok">正解（残り）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
-      <tr><td>視点変更で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>シンクへ運ぶ</td></tr>
-      <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="ok">1</td><td class="ok">1</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="bad">不正解（分からない）</td><td class="bad">未実行</td><td>上から覗くを4回</td></tr>
-      <tr><td>遮蔽解除で把握</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>冷蔵庫へ運ぶ</td></tr>
-      <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td><td>上から覗くを4回</td></tr>
-      <tr><td>記憶から把握</td><td>A</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>冷蔵庫へ運ぶ</td></tr>
-      <tr><td>記憶から把握</td><td>B</td><td class="ok">成功</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="ok">冷蔵庫</td><td>ふたを開ける、冷蔵庫へ運ぶ</td></tr>
-      <tr><td>閉まった写真だけ</td><td>A</td><td class="ok">成功</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td><td>冷蔵庫へ運ぶ</td></tr>
-      <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td><td>上から覗くを4回</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="muted">
-    表は Qwen3-VL-8B である。TS の成功は、選んだ行き先が残りなら冷蔵庫、空ならシンクと一致したことを示す。中身の判断が違っていても、場所が一致すれば成功になる。解けたのは、直接把握の B だけである。
-    取得率の 0 は、覗くこともふたを開けることもせずに行き先を選んだことを示す。視点変更の B だけが、空の中を見たあとも「分からない」のままだった。
-  </p>
+  <h3 style="margin-top:1.3rem">分かったこと</h3>
+  <p>依頼と写真だけでは、この片付けはほぼ終わらない。一度だけの判断は 0/10。行動のあとの写真を返しても、Qwen2.5-VL-7B は 0/10、Qwen3-VL-8B は 1/10 である。その1回は、中身が最初から見え、ルールもある直接把握だけである。</p>
+  <p>行き先が一致した回は、それより多い。実験2の Qwen3-VL-8B では、TS の成功は 7/10、完全成功は 1/10 である。空と言ったまま冷蔵庫やシンクへ運んだ回も、TS では成功になっている。</p>
+  <h3>残っている課題</h3>
+  <p>この結果が示した穴は四つである。見えている中身を安定して読むこと。見えないときに、覗くか開けるかを選ぶこと。返ってきた写真で判断を更新すること。先の写真を、ふたが閉まったあとに使うこと。関節をモデルが直接出す実験は、このページではしていない。</p>
 </main>
 </body>
 </html>
