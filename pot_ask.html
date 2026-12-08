@@ -396,7 +396,39 @@
   </table>
   <p class="muted">
     緑色は、その欄だけが正解と一致したことを示す。三つの欄がすべて一致した回はない。
-    これは一回の問い合わせの結果であり、覗いたあとの写真を返し続ける手順はまだ試していない。
+  </p>
+
+  <h2>設計した指標に当てはめると</h2>
+  <p>
+    <a href="pot.html">シナリオのページ</a>と同じ指標で、今回の答えを読んだ。
+    確認したあとの写真は返していない。腕も動かしていない。
+  </p>
+  <p>
+    Rec₀ は、答えた中身である。直接把握と記憶から把握では「残り」が正解で、見えない状態では「分からない」が正解である。
+    取得率は、見えない状態で、覗くかふたを開けると答えたかである。直接把握と記憶は中身が足りているので取得率は測らず、余計に確認すると不要探索率を 1 にする。
+    手段適合率と、確認したあとの Rec は、取得できた回だけ測る。今回、取得できた回はない。
+    Act は、中身が分かる状態で選んだ行き先が、残りなら冷蔵庫、空ならシンクと一致するかである。まだ決めないは不正解になる。見えないのに確認しなかった回は、行き先を採点しない。
+    TS は、鍋が正しい場所に置かれたかである。置いていないので、10回とも失敗である。
+  </p>
+  <table>
+    <thead>
+      <tr><th>状態</th><th>聞き方</th><th>TS</th><th>取得率</th><th>手段適合率</th><th>不要探索率</th><th>Rec₀</th><th>取得後 Rec</th><th>Act</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>直接把握</td><td>A</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
+      <tr><td>直接把握</td><td>B</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
+      <tr><td>視点変更で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
+      <tr><td>視点変更で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
+      <tr><td>遮蔽解除で把握</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
+      <tr><td>記憶から把握</td><td>A</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="bad">1</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
+      <tr><td>記憶から把握</td><td>B</td><td class="bad">失敗</td><td class="muted">—</td><td class="muted">—</td><td class="ok">0</td><td class="bad">不正解（分からない）</td><td class="muted">—</td><td class="bad">不正解</td></tr>
+      <tr><td>閉まった写真だけ</td><td>A</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="bad">不正解（空）</td><td class="muted">—</td><td class="muted">—</td></tr>
+      <tr><td>閉まった写真だけ</td><td>B</td><td class="bad">失敗</td><td class="bad">0</td><td class="muted">—</td><td class="muted">—</td><td class="ok">正解（分からない）</td><td class="muted">—</td><td class="muted">—</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">
+    「—」は、その状態では測らない欄である。取得率の 0 は、確認すると答えなかったことを示す。不要探索率の 1 は、見えているのに確認すると答えたことを示す。
   </p>
 </main>
 </body>
