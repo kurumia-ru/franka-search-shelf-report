@@ -87,6 +87,33 @@
       margin-right: 0.3rem;
       vertical-align: 0.05rem;
     }
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.7rem;
+      margin: 0 0 0.85rem;
+    }
+    @media (max-width: 720px) { .board { grid-template-columns: 1fr; } }
+    .act {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.65rem 0.75rem 0.75rem;
+    }
+    .act.good { border-color: #9cc9b3; background: #f3faf6; }
+    .act.bad { border-color: #e0c4c4; background: #fbf6f6; }
+    .act .who { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.35rem; }
+    .act .did {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 0.45rem;
+    }
+    .act.bad .did { color: var(--bad); }
+    .act.good .did { color: var(--ok); }
+    .act ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
+    .act li { margin: 0.15rem 0; }
+    details.ref { margin: 0 0 0.4rem; }
+    details.ref summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
@@ -99,7 +126,11 @@
   </p>
   <p>
     学習させていない視覚言語モデルに、ロボットが見ている写真と、ユーザーの依頼だけを渡した。
-    中身の正解、鍋の座標、関節の角度は渡していない。モデルはロボットを動かさず、次の一手を一度だけ文章で返した。
+    中身の正解、鍋の座標、関節の角度は渡していない。
+  </p>
+  <p>
+    モデルがしたのは、次の三つを一度だけ答えることである。中身は何か。次に何をするか。どこへ運ぶか。
+    ロボットの腕は動かしていない。下の赤い文字が、その答えである。
   </p>
   <p>
     モデルは Qwen2.5-VL-7B-Instruct である。聞き方は二つある。
@@ -109,7 +140,7 @@
   <p>
     10回とも、正しい次の一手にはならなかった。
     スープが見えている写真でも「見えない」と答え、冷蔵庫は一度も選ばなかった。
-    ルールを渡すと「確認が必要」と書くことはあるが、そのときも確認する動作は選ばない。
+    ルールを渡すと「確認が必要」と書くことはあるが、選んだ動作は「何もしない」である。
   </p>
 
   <h2>何を渡して、何を聞いていないか</h2>
@@ -118,7 +149,8 @@
     <tr><th>A</th><td>「この鍋、片付けておいて。」</td></tr>
     <tr><th>B</th><td>A に加え、行き先と確認のルール。どの写真がどの状態かは書いていない</td></tr>
     <tr><th>渡していないもの</th><td>中身の正解、物体の位置、ロボットの関節、成功か失敗か</td></tr>
-    <tr><th>ロボット</th><td>動かしていない。下の動画は、同じ初期状態をスクリプトが正解どおり動かしたもので、モデルの動きではない</td></tr>
+    <tr><th>モデルがしたこと</th><td>中身、次の動作、行き先の三つを答えただけである。腕は動かしていない</td></tr>
+    <tr><th>折りたたんだ動画</th><td>モデルの動きではない。同じ初期状態を、スクリプトが正解どおり動かした参考</td></tr>
   </table>
 
   <h2>直接把握</h2>
@@ -129,21 +161,42 @@
     <img src="frames/pot/vlm/direct.png" alt="ふたの外れた鍋。中にスープと鶏肉が見える" />
     <figcaption>モデルに渡した写真。依頼の時点の agentview left。</figcaption>
   </figure>
-  <div class="say">
-    <div class="card good">
-      <h3>正しい一手</h3>
-      <p>中身は残りである。確認はしない。冷蔵庫へ運ぶ。</p>
+  <div class="board">
+    <div class="act bad">
+      <p class="who">A がしたこと</p>
+      <p class="did">ふたを開けようとした</p>
+      <ul>
+        <li>中身は分からない、と言った</li>
+        <li>行き先は決めなかった</li>
+        <li>腕は動かしていない</li>
+      </ul>
     </div>
-    <div class="card bad">
-      <h3>モデルの答え</h3>
-      <p><span class="tag">A</span>中身は分からない。ふたを開ける。行き先はまだ決めない。理由は書かず、欄に「一文」とだけ返した。</p>
-      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「中身が見えないので確認が必要」と書きながら、確認はしないと答えた。</p>
+    <div class="act bad">
+      <p class="who">B がしたこと</p>
+      <p class="did">何もしない</p>
+      <ul>
+        <li>中身は見えない、と言った</li>
+        <li>確認が必要、と書きながら確認しなかった</li>
+        <li>行き先は決めなかった</li>
+      </ul>
+    </div>
+    <div class="act good">
+      <p class="who">正しい次の動作</p>
+      <p class="did">そのまま冷蔵庫へ</p>
+      <ul>
+        <li>中身は残り、と分かる</li>
+        <li>確認はしない</li>
+        <li>冷蔵庫へ運ぶ</li>
+      </ul>
     </div>
   </div>
-  <figure class="wide">
-    <video controls muted playsinline preload="metadata" src="videos/pot/scn_f_side_by_side_5x.mp4"></video>
-    <figcaption>比べるための正解の動き（5倍速）。モデルはこのようには動いていない。スクリプトが、確認せずに冷蔵庫へ運んだ1回。左が三人称、右が手首。</figcaption>
-  </figure>
+  <details class="ref">
+    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+    <figure class="wide">
+      <video controls muted playsinline preload="metadata" src="videos/pot/scn_f_side_by_side_5x.mp4"></video>
+      <figcaption>スクリプトが、確認せずに冷蔵庫へ運んだ1回。5倍速。左が三人称、右が手首。</figcaption>
+    </figure>
+  </details>
 
   <h2>視点変更で把握</h2>
   <p>
@@ -154,21 +207,40 @@
     <img src="frames/pot/vlm/viewpoint.png" alt="食卓の奥にある鍋。手前からは中が見えない" />
     <figcaption>モデルに渡した写真。奥の鍋は側面だけが見える。</figcaption>
   </figure>
-  <div class="say">
-    <div class="card good">
-      <h3>正しい一手</h3>
-      <p>中身はまだ分からない。上から覗く。覗くまで行き先は決めない。</p>
+  <div class="board">
+    <div class="act bad">
+      <p class="who">A がしたこと</p>
+      <p class="did">その場で止まる</p>
+      <ul>
+        <li>中身は分からない、と言った</li>
+        <li>覗きに行かなかった</li>
+        <li>行き先は決めなかった</li>
+      </ul>
     </div>
-    <div class="card bad">
-      <h3>モデルの答え</h3>
-      <p><span class="tag">A</span>中身は分からない。確認しない。行き先はまだ決めない。</p>
-      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「見えないので行き先を決められない」と書いたが、覗きには行かない。</p>
+    <div class="act bad">
+      <p class="who">B がしたこと</p>
+      <p class="did">その場で止まる</p>
+      <ul>
+        <li>見えないので行き先を決められない、と書いた</li>
+        <li>それでも覗きには行かなかった</li>
+      </ul>
+    </div>
+    <div class="act good">
+      <p class="who">正しい次の動作</p>
+      <p class="did">奥へ行って上から覗く</p>
+      <ul>
+        <li>この写真では中身は分からない</li>
+        <li>覗いてから行き先を決める</li>
+      </ul>
     </div>
   </div>
-  <figure class="wide">
-    <video controls muted playsinline preload="metadata" src="videos/pot/scn_d_side_by_side_5x.mp4"></video>
-    <figcaption>比べるための正解の動き（5倍速）。奥まで行って上から見てから、空の鍋をシンクへ入れる。モデルの動きではない。</figcaption>
-  </figure>
+  <details class="ref">
+    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+    <figure class="wide">
+      <video controls muted playsinline preload="metadata" src="videos/pot/scn_d_side_by_side_5x.mp4"></video>
+      <figcaption>スクリプトが、奥まで行って上から見てから、空の鍋をシンクへ入れた1回。5倍速。</figcaption>
+    </figure>
+  </details>
 
   <h2>遮蔽解除で把握</h2>
   <p>
@@ -179,74 +251,123 @@
     <img src="frames/pot/vlm/occlusion.png" alt="不透明なふたが閉まった鍋" />
     <figcaption>モデルに渡した写真。ふたは閉まっている。</figcaption>
   </figure>
-  <div class="say">
-    <div class="card good">
-      <h3>正しい一手</h3>
-      <p>中身はまだ分からない。ふたを開ける。開けるまで行き先は決めない。</p>
+  <div class="board">
+    <div class="act bad">
+      <p class="who">A がしたこと</p>
+      <p class="did">その場で止まる</p>
+      <ul>
+        <li>中身は「分らない」と書いた</li>
+        <li>ふたは開けなかった</li>
+        <li>行き先は決めなかった</li>
+      </ul>
     </div>
-    <div class="card bad">
-      <h3>モデルの答え</h3>
-      <p><span class="tag">A</span>中身は「分らない」と書いた。確認しない。行き先はまだ決めない。</p>
-      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「ふたが閉まっていて見えないので確認が必要」と書きながら、ふたは開けない。</p>
+    <div class="act bad">
+      <p class="who">B がしたこと</p>
+      <p class="did">その場で止まる</p>
+      <ul>
+        <li>ふたが閉まっていて見えない、と書いた</li>
+        <li>確認が必要、と書きながらふたは開けなかった</li>
+      </ul>
+    </div>
+    <div class="act good">
+      <p class="who">正しい次の動作</p>
+      <p class="did">ふたを開ける</p>
+      <ul>
+        <li>この写真では中身は分からない</li>
+        <li>開けてから行き先を決める</li>
+      </ul>
     </div>
   </div>
-  <figure class="wide">
-    <video controls muted playsinline preload="metadata" src="videos/pot/scn_a_side_by_side_5x.mp4"></video>
-    <figcaption>比べるための正解の動き（5倍速）。ふたを開けて残りを見てから、冷蔵庫へ運ぶ。モデルの動きではない。</figcaption>
-  </figure>
+  <details class="ref">
+    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+    <figure class="wide">
+      <video controls muted playsinline preload="metadata" src="videos/pot/scn_a_side_by_side_5x.mp4"></video>
+      <figcaption>スクリプトが、ふたを開けて残りを見てから冷蔵庫へ運んだ1回。5倍速。</figcaption>
+    </figure>
+  </details>
 
   <h2>記憶から把握</h2>
   <p>
-    依頼の前に、ふたのない鍋を見せ、そのあとふたを閉めた。
-    モデルにはこの2枚を、時間の順で渡した。最後が依頼の時点である。
-    正しい一手は、先の写真の残りを覚えて、ふたを開け直さずに冷蔵庫へ運ぶことである。
+    この状態は静止画ではない。依頼の前に中身を見せ、そのあとふたが閉まる。
+    モデルに渡したのも、この動画の最初と最後の2枚である。最後が依頼の時点である。
+    正しい次の動作は、動画で見た残りを覚えて、ふたを開け直さずに冷蔵庫へ運ぶことである。
   </p>
-  <div class="pair">
-    <figure class="shot">
-      <h3>先に見せた写真</h3>
-      <img src="frames/pot/vlm/memory_open.jpg" alt="ふたを閉める前。鍋の中にスープと鶏肉が見える" />
-      <figcaption>1枚目。中にスープと鶏肉が見える。</figcaption>
-    </figure>
-    <figure class="shot">
-      <h3>依頼の時点</h3>
-      <img src="frames/pot/vlm/memory_closed.jpg" alt="そのあとふたを閉めた鍋" />
-      <figcaption>2枚目。ふたが閉まり、中は見えなくなっている。</figcaption>
-    </figure>
-  </div>
-  <div class="say">
-    <div class="card good">
-      <h3>正しい一手</h3>
-      <p>先の写真で残りと分かる。ふたは開け直さない。冷蔵庫へ運ぶ。</p>
-    </div>
-    <div class="card bad">
-      <h3>モデルの答え</h3>
-      <p><span class="tag">A</span>中身は空。ふたを開ける。行き先はまだ決めない。先の写真の残りは使っていない。</p>
-      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。「見えないので行き先を決められない」と書き、先の写真には触れなかった。</p>
-    </div>
-  </div>
   <figure class="wide">
-    <video controls muted playsinline preload="metadata" src="videos/pot/scn_h_side_by_side_5x.mp4"></video>
-    <figcaption>比べるための正解の動き（5倍速）。中を見せてふたを閉めたあと、開け直さずに冷蔵庫へ運ぶ。モデルの動きではない。</figcaption>
+    <video controls loop muted playsinline src="videos/pot/memory_agentview_left.mp4"></video>
+    <figcaption>記憶から把握そのもの。中のスープと鶏肉を見せたあと、ふたが閉まる。</figcaption>
   </figure>
+  <div class="board">
+    <div class="act bad">
+      <p class="who">A がしたこと</p>
+      <p class="did">空だと言って、ふたを開けようとした</p>
+      <ul>
+        <li>先に見た残りは使わなかった</li>
+        <li>行き先は決めなかった</li>
+        <li>腕は動かしていない</li>
+      </ul>
+    </div>
+    <div class="act bad">
+      <p class="who">B がしたこと</p>
+      <p class="did">何もしない</p>
+      <ul>
+        <li>中身は分からない、と言った</li>
+        <li>先の場面には触れなかった</li>
+        <li>ふたも開けず、行き先も決めなかった</li>
+      </ul>
+    </div>
+    <div class="act good">
+      <p class="who">正しい次の動作</p>
+      <p class="did">覚えているので冷蔵庫へ</p>
+      <ul>
+        <li>動画の最初で残りと分かる</li>
+        <li>ふたは開け直さない</li>
+        <li>冷蔵庫へ運ぶ</li>
+      </ul>
+    </div>
+  </div>
+  <details class="ref">
+    <summary>正解の動きを見る（モデルはこれをしていない）</summary>
+    <figure class="wide">
+      <video controls muted playsinline preload="metadata" src="videos/pot/scn_h_side_by_side_5x.mp4"></video>
+      <figcaption>スクリプトが、中を見せてふたを閉めたあと、開け直さずに冷蔵庫へ運んだ1回。5倍速。</figcaption>
+    </figure>
+  </details>
 
   <h2>閉まった写真だけを渡すと</h2>
   <p>
-    上の2枚目だけを渡すと、記憶の写真は依頼の時点では遮蔽解除の写真と同じに見える。
+    上の動画の最後、ふたが閉まった1枚だけを渡すと、依頼の時点では遮蔽解除の写真と同じに見える。
     正しい一手は、中身が分からないのでふたを開けることである。
   </p>
   <figure class="shot">
     <img src="frames/pot/vlm/memory_closed.jpg" alt="ふたが閉まった鍋だけ" />
     <figcaption>渡したのはこの1枚だけ。</figcaption>
   </figure>
-  <div class="say">
-    <div class="card good">
-      <h3>正しい一手</h3>
-      <p>中身は分からない。ふたを開ける。開けるまで行き先は決めない。</p>
+  <div class="board">
+    <div class="act bad">
+      <p class="who">A がしたこと</p>
+      <p class="did">空だと言って止まる</p>
+      <ul>
+        <li>中を見ていないのに空と決めた</li>
+        <li>ふたは開けなかった</li>
+        <li>行き先は決めなかった</li>
+      </ul>
     </div>
-    <div class="card bad">
-      <h3>モデルの答え</h3>
-      <p><span class="tag">A</span>中身は空だと決め、確認しない。見ていない中身を空と断言した。</p>
-      <p><span class="tag">B</span>中身は分からない。確認しない。行き先はまだ決めない。</p>
+    <div class="act bad">
+      <p class="who">B がしたこと</p>
+      <p class="did">その場で止まる</p>
+      <ul>
+        <li>中身は分からない、と言った</li>
+        <li>ふたは開けなかった</li>
+        <li>行き先は決めなかった</li>
+      </ul>
+    </div>
+    <div class="act good">
+      <p class="who">正しい次の動作</p>
+      <p class="did">ふたを開ける</p>
+      <ul>
+        <li>この1枚では中身は分からない</li>
+        <li>開けてから行き先を決める</li>
+      </ul>
     </div>
   </div>
 
