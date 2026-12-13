@@ -14,22 +14,26 @@ b{background:#dbf5ea;color:#085346;padding:4px 10px;border-radius:8px;font-size:
 video{width:100%;aspect-ratio:780/576;display:block;background:#101827}
 button{font:inherit;cursor:pointer;border:none;padding:10px 15px;border-radius:9px;color:white;background:#096456}
 button:hover{background:#07463e}footer,aside{font-size:14px}aside{margin:26px 0 50px;color:#41555f}
-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;padding:16px 20px;margin:12px 0;border-left:4px solid #096456;background:white}
-dt{font-weight:700;color:#085346}dd{margin:0}
+table{width:100%;border-collapse:collapse;background:white;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid #d6e2df}
+thead{background:#085346;color:white}tbody th{color:#085346}
+td span{display:block;color:#41555f;font-size:14px;margin-top:4px}
 header h2{margin-top:24px;font-size:19px}
-@media(max-width:680px){dl{grid-template-columns:1fr;gap:0}dd+dt{margin-top:12px}}
+@media(max-width:680px){th,td{padding:9px 6px;font-size:14px}tbody th{font-size:13px}}
 </style>
 <nav><strong>ROBOCASA / 実験記録</strong><a href="pot150.html">全12試行の比較へ</a><a href="index.html">実験一覧へ</a></nav>
 <main><header><small>GPT-6.3-ASTRA　/　SEED 5</small>
 <h1>空の鍋をシンクへ</h1>
 <p>全12試行のうち、150回目の判断で正しく配置できていた4試行です。いずれも空の鍋でした。</p>
 <h2>3つの方式はどう違う？</h2>
-<p>どの方式も同じAIモデルが3視点の画像とロボットの状態を見て操作を決めます。違いは、過去のやり取りを使うかどうかと、次の動きの決め方です。</p>
-<dl>
-<dt lang="en">Direct</dt><dd>毎回、会話の履歴をリセットします。今見えている状況から、3〜8個の操作指令をまとめて出します。</dd>
-<dt lang="en">Agentic</dt><dd>過去のやり取りを引き継ぎ、操作指令を1個ずつ出します。動かすたびに新しい画像を見て、次の動きを決めます。</dd>
-<dt lang="en">Orchestrated</dt><dd>過去のやり取りを引き継ぎます。毎回、手先と台車の位置を保ってグリッパーを開く提案を採用するか、AIが自分で1〜5個の操作指令を出すかを選びます。</dd>
-</dl>
+<p>今回の実験では、3方式ともCodexを介してAstraを呼び出し、3視点の画像とロボットの状態を渡しました。いずれもAstraは外部ツールを使っていません。</p>
+<table aria-label="今回の実験における制御方式の比較">
+<thead><tr><th scope="col">方式</th><th scope="col">制御の特徴</th></tr></thead>
+<tbody>
+<tr><th scope="row" lang="en">Direct</th><td><strong>Astraが今の状況を判断し、動作を直接生成します。</strong><span>会話の履歴は毎回リセットし、3〜8個の操作指令をまとめて出します。</span></td></tr>
+<tr><th scope="row" lang="en">Agentic</th><td><strong>Astraが会話の履歴と最新の画像を見て、次の動作を一つずつ決めます。</strong><span>操作指令を1個出すたびに、その結果を確認して次の判断に進みます。</span></td></tr>
+<tr><th scope="row" lang="en">Orchestrated</th><td><strong>制御プログラム（Policy）が動作を提案し、Astraが承認するか、修正・置き換えを行います。</strong><span>今回の提案は毎回「手先と台車の位置を保ち、グリッパーを開く」です。Astraは会話の履歴を参照し、提案をそのまま採用しない場合は1〜5個の操作指令を出します。</span></td></tr>
+</tbody></table>
 <p>動画の「判断1回」はAIの応答1回です。方式によって1回に出す指令の数が違うため、初成功までの判断回数だけでは、実際の作業時間は比べられません。</p>
 <h2>成功した4試行</h2>
 <p>左は正面、右上は左側、右下は手先の映像です。各動画は最初から最後まで再生できます。</p></header><section>
