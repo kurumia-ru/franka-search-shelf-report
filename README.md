@@ -13,3 +13,4 @@ GitHub Pages:
 - 引き出しからスプーンとフォークを探して並べる: https://kurumia-ru.github.io/franka-search-shelf-report/utensils.html
 - この鍋、片付けておいて: https://kurumia-ru.github.io/franka-search-shelf-report/pot.html
 - 依頼と写真だけで片付けられるか: https://kurumia-ru.github.io/franka-search-shelf-report/pot_ask.html
+- Astra に鍋を片付けさせた: https://kurumia-ru.github.io/franka-search-shelf-report/pot_astra.html

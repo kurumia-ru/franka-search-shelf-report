@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GPT-6 Astra は、この鍋を片付けられたか</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f4;
+      --paper: #fff;
+      --ink: #1c1f1c;
+      --muted: #5e6660;
+      --line: #e3e6e4;
+      --bad: #8d2f2f;
+      --accent: #1f4d3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Noto Sans JP", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    main { max-width: 1040px; margin: 0 auto; padding: 2.4rem 1.35rem 4.5rem; }
+    h1 { font-size: clamp(1.55rem, 3vw, 2.05rem); line-height: 1.3; margin: 0 0 0.7rem; letter-spacing: -0.01em; }
+    h2 { font-size: 1.28rem; margin: 2.6rem 0 0.7rem; line-height: 1.35; }
+    p { margin: 0 0 0.75rem; }
+    a { color: var(--accent); }
+    .nav { margin: 0 0 1.4rem; font-size: 0.88rem; }
+    .lede { font-size: 1.05rem; max-width: 40rem; margin: 0 0 1.2rem; }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 1rem 1.05rem 0.85rem;
+      margin: 0 0 0.8rem;
+    }
+    .kicker { margin: 0 0 0.45rem; font-size: 0.78rem; color: var(--muted); }
+    .big { font-size: 2rem; font-weight: 700; line-height: 1.15; margin: 0 0 0.35rem; color: var(--bad); letter-spacing: -0.03em; }
+    .note { font-size: 0.86rem; color: var(--muted); max-width: 44rem; }
+    figure {
+      margin: 0 0 0.85rem;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    video, img { width: 100%; display: block; background: #111; }
+    figcaption { padding: 0.45rem 0.7rem 0.55rem; font-size: 0.8rem; color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      margin: 0 0 0.7rem;
+    }
+    th, td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f7f8f7; font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    ol.steps { margin: 0 0 0.8rem; padding-left: 1.2rem; }
+    ol.steps li { margin: 0 0 0.45rem; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="nav">
+    <a href="pot_ask.html">依頼と写真だけで片付けられるか</a>
+    ·
+    <a href="pot.html">この鍋、片付けておいて</a>
+    ·
+    <a href="index.html">棚の奥から探す</a>
+  </p>
+  <h1>GPT-6 Astra は、この鍋を片付けられたか</h1>
+  <p class="lede">Codex の続く会話で、腕の次の位置を6回決めた。腕はふたの上まで降りたが、鍋はテーブルのままである。</p>
+
+  <section class="panel">
+    <p class="kicker">1回だけ · 残り物 · seed 5 · Agentic</p>
+    <p class="big">片付けられていない</p>
+    <p>残りがある鍋の行き先は冷蔵庫で、約 4.7 m 離れている。台車は動かず、グリッパは開いたまま、ふたに触れて終わった。鍋の高さは 1 mm 下がっただけである。</p>
+  </section>
+
+  <h2>動き</h2>
+  <figure>
+    <video controls muted playsinline preload="metadata" src="videos/pot/astra_agentic_leftover_seed5.mp4"></video>
+    <figcaption>左が三人称、中央が真上、右が手首。実際の動作は 1.2 秒で、見やすいように遅くしてある。記録された6つの指令を、同じ初期配置で再生した映像である。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="frames/pot/astra_call_start.jpg" alt="開始時。腕は鍋の手前で上がっている" />
+    <figcaption>開始。腕は鍋の手前、高さ 1.30 m。ふたは閉まり、横に肉がある。台車はテーブルの手前にいる。</figcaption>
+  </figure>
+  <figure>
+    <img src="frames/pot/astra_call_1.jpg" alt="1回目のあと。開いた手がふたの上にある" />
+    <figcaption>1回目のあと。開いた手がふたの上まで来ている。</figcaption>
+  </figure>
+  <figure>
+    <img src="frames/pot/astra_call_5.jpg" alt="5回目のあと。開いた手がふたに触れている" />
+    <figcaption>5回目のあと。開いた手がふたに触れ、手首の画面はふたで埋まっている。鍋はテーブルにある。</figcaption>
+  </figure>
+
+  <h2>6回の判断</h2>
+  <p>毎回、モデルは腕の目標を1つだけ返した。台車の目標は、今いる場所のままである。数字はメートル。</p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>回</th><th>追従</th><th>指令した手先</th><th>動いたあとの手先</th><th>見えていること</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>3</td><td>3.61, −5.12, 1.25</td><td>3.61, −5.32, 1.27</td><td>鍋の方へ 4 cm、2 cm 下がる。まだ届かない</td></tr>
+        <tr><td>1</td><td>5</td><td>同じ目標</td><td>3.61, −5.13, 1.21</td><td>開いた手がふたの上に来る</td></tr>
+        <tr><td>2</td><td>3</td><td>3.59, −5.11, 1.17</td><td>3.60, −5.05, 1.20</td><td>鍋の真上へ進む</td></tr>
+        <tr><td>3</td><td>5</td><td>3.58, −5.11, 1.16</td><td>3.58, −5.06, 1.20</td><td>つまみの上でほぼ止まる</td></tr>
+        <tr><td>4</td><td>5</td><td>3.59, −5.09, 1.14</td><td>3.57, −5.12, 1.11</td><td>8 cm 下がり、少し手前に戻る</td></tr>
+        <tr><td>5</td><td>3</td><td>3.59, −5.05, 1.14</td><td>3.58, −5.11, 1.09</td><td>ふたに触れる。鍋はほぼ動かない</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">追従は、その目標を何制御ステップ保持したかである。制御は 20 Hz なので、6回合計 24 ステップは 1.2 秒になる。台車の位置は 6回とも 3.59, −5.62、向きは正面のままである。</p>
+
+  <h2>何を渡したか</h2>
+  <div class="two">
+    <section class="panel">
+      <p class="kicker">モデルが見るもの</p>
+      <ol class="steps">
+        <li>依頼「この鍋、片付けておいて。」</li>
+        <li>左、中央、手首の写真</li>
+        <li>手先の位置、腕の関節、グリッパ、台車の位置と向き</li>
+        <li>直前までの同じ会話</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <p class="kicker">渡していないもの</p>
+      <ol class="steps">
+        <li>鍋や冷蔵庫やシンクの座標</li>
+        <li>中身が残りか空か</li>
+        <li>関節を直接動かす権限</li>
+      </ol>
+    </section>
+  </div>
+  <p>モデルが返すのは、腕か台車か、手先の目標、グリッパを閉じるか、台車の目標、ヨーの角速度、何ステップ保持するか、である。ホストがその目標を delta OSC で追う。今回の6回は、どれも腕だけで、グリッパは開いたままだった。</p>
+  <p>呼び出し名は <code>gpt-6-astra</code>、通り道は Codex CLI 0.149.1 の1本の会話である。推論の指定は low、判断は最大6回。Codex はこのモデルの寸法情報を持たず、毎回その警告を出している。別のモデル名に替わった記録はない。3回目の思考は、前に出した目標座標を参照している。</p>
+
+  <h2>このページの範囲</h2>
+  <p>これは Agentic を1条件、1回走らせた記録である。Direct と Orchestrated はまだ走っていない。論文の成功率でもない。</p>
+  <p><a href="pot_ask.html">依頼と写真だけで片付けられるか</a>にある Qwen の 0/10 と 1/10 は、別の実験である。あちらは高レベルの行動を選び、スクリプトが用意した写真を返す。このページは、Astra が出した目標をシミュレータの腕が実際に追った結果である。</p>
+</main>
+</body>
+</html>
