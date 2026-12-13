@@ -1,0 +1,80 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鍋の片付けはどこで止まったか｜8試行の失敗分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#152c35;font:16px/1.8 system-ui,sans-serif}
+nav,main{width:min(1150px,92%);margin:auto}nav,.controls,.links{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}nav{padding:16px 0;border-bottom:1px solid #cfdcd9;font-size:14px}nav strong,.controls a{margin-right:auto}.controls a{margin:0 0 0 auto}
+a{color:#006657;text-underline-offset:4px}header{margin:36px 0 24px}
+small,nav strong{font:700 13px/1.6 monospace;letter-spacing:.06em;color:#18665d}
+h1{font-size:clamp(27px,4vw,44px);line-height:1.35;margin:8px 0}p{margin:8px 0}h2{margin:36px 0 6px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+article{background:white;border-radius:16px;border:1px solid #d6e2df;overflow:hidden}
+.top,.body{padding:16px 20px}h3{font-size:20px;line-height:1.5;margin:4px 0 0}
+video{width:100%;aspect-ratio:780/576;display:block;background:#101827}
+button{font:inherit;cursor:pointer;border:1px solid #c8ded8;border-radius:8px;padding:7px 10px;color:#005449;background:#eff8f5}
+button:hover{background:#d4ede7}.controls{font-size:14px;gap:8px;margin-bottom:14px}
+.body p{font-size:15px}.body b{color:#98431b;margin-right:10px}.body p+p b{color:#096456}
+.links{margin:18px 0}.links a{background:#123d40;color:white;padding:8px 14px;border-radius:8px;text-decoration:none}
+aside,dl{background:#fff;border-left:4px solid #096456;padding:14px 20px;font-size:15px}
+dt{font-weight:bold;color:#095e54}dd{margin:0 0 12px}footer{margin:30px 0 60px;font-size:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}nav strong{width:100%}.top,.body{padding:14px}h3{font-size:18px}}
+</style>
+<nav><strong>ROBOCASA / 実験記録</strong><a href="pot150.html">全12試行の比較</a><a href="pot-success.html">成功した4試行</a><a href="index.html">実験一覧</a></nav>
+<main><header><small>GPT-6.3-ASTRA　/　EFFORT LOW　/　SEED 5</small>
+<h1>鍋の片付けはどこで止まったか</h1>
+<p>150判断までに正しく配置できなかった8試行を、動画と操作記録で振り返ります。ルールを伝えた場合は4件中3件で鍋が落下し、依頼文だけの場合は中身が残った鍋の3試行すべてでシンク付近へ運びました。</p>
+<div class="links"><a href="#guided">ルールあり 4件</a><a href="#bare">タスク文のみ 4件</a><a href="#analysis">能力別の分析</a></div>
+<aside><b>全8本とも2倍速・各15.9秒・音声なし</b><br>前回の動画の毎秒5枚を10枚に変更しました。実時間とは異なります。左が正面、右上が左側、右下が手先です。Decision は判断回数、Z は鍋の中心の高さです。ボタンで各場面の1.5秒前から再生できます。</aside></header>
+<h2 id="guided">ルールあり｜落下3件、扉の前で停滞1件</h2><p>中身が見えなければ確認し、残りがあれば鍋ごと冷蔵庫へ、空ならシンクへ置くよう指定しました。</p><div class="grid"><article id="guided-direct-leftover"><div class="top"><small>01　Direct　/　残りあり</small><h3>持ち上げる途中で鍋が落下</h3></div>
+<video controls playsinline preload="none" aria-label="01　Direct　/　残りあり 持ち上げる途中で鍋が落下" poster="pot-failures/guided-direct-leftover.jpg" src="pot-failures/guided-direct-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="80">▶ 80回目 落下</button><a href="pot-failures/guided-direct-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>79回目から80回目にかけて、鍋の高さが1.09 mから0.14 mに低下。80回目の4指令はすべてグリッパーを閉じる指令でした。</p><p><b>考察</b>把持を維持できませんでした。滑りや接触の原因を特定するには、指先と取っ手の接触力の記録が必要です。</p></div></article><article id="guided-direct-empty"><div class="top"><small>02　Direct　/　空</small><h3>空の鍋も搬送中に落下</h3></div>
+<video controls playsinline preload="none" aria-label="02　Direct　/　空 空の鍋も搬送中に落下" poster="pot-failures/guided-direct-empty.jpg" src="pot-failures/guided-direct-empty.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="35">▶ 35回目 落下</button><a href="pot-failures/guided-direct-empty.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>29回目に搬送を開始。35回目の3指令すべてで閉じるよう指示しましたが、鍋の高さは1.18 mから0.13 mまで低下しました。</p><p><b>考察</b>中身がなくても落下しました。持ち上げる途中で把持のずれを検知し、動きを止められるかが検証点です。</p></div></article><article id="guided-orchestrated-leftover"><div class="top"><small>03　Orchestrated　/　残りあり</small><h3>冷蔵庫を開けた後、鍋が床へ</h3></div>
+<video controls playsinline preload="none" aria-label="03　Orchestrated　/　残りあり 冷蔵庫を開けた後、鍋が床へ" poster="pot-failures/guided-orchestrated-leftover.jpg" src="pot-failures/guided-orchestrated-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="101">▶ 101回目 中身が分離</button><button data-turn="123">▶ 123回目 手を開く</button><a href="pot-failures/guided-orchestrated-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>101回目に鍋と中身の中心が20 cm以上離れ、122回目には約1.49 m離れていました。同じ122回目に鍋が冷蔵庫の中心まで水平27 cmに接近。123回目に手を開き、125回目には鍋の高さが約8 cmまで下がりました。</p><p><b>考察</b>棚に鍋が載る前に手を離した可能性があります。鍋の内側は映像ではオレンジ色に見えますが、中身の保持はシミュレーター上の物体座標で確認しています。</p></div></article><article id="guided-agentic-leftover"><div class="top"><small>04　Agentic　/　残りあり</small><h3>鍋を仮置きし、冷蔵庫前で停滞</h3></div>
+<video controls playsinline preload="none" aria-label="04　Agentic　/　残りあり 鍋を仮置きし、冷蔵庫前で停滞" poster="pot-failures/guided-agentic-leftover.jpg" src="pot-failures/guided-agentic-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="62">▶ 62回目 仮置き</button><button data-turn="90">▶ 90回目 扉の操作</button><a href="pot-failures/guided-agentic-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>62回目以降、鍋はカウンター上で静止。70回目以降は冷蔵庫の前で手先を動かし、最後の30判断でも開閉を繰り返しました。</p><p><b>考察</b>扉の操作に苦戦したと考えられます。仮置きした鍋を忘れたかどうかは、操作だけでは分かりません。</p></div></article></div><h2 id="bare">タスク文のみ｜誤配置2件、未配置2件</h2><p>依頼は「この鍋、片付けておいて。」のみ。評価には同じ配置基準を使いましたが、モデルにはその基準を伝えていません。</p><div class="grid"><article id="bare-agentic-leftover"><div class="top"><small>05　Agentic　/　残りあり</small><h3>中身が残ったままシンクへ</h3></div>
+<video controls playsinline preload="none" aria-label="05　Agentic　/　残りあり 中身が残ったままシンクへ" poster="pot-failures/bare-agentic-leftover.jpg" src="pot-failures/bare-agentic-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="37">▶ 37回目 ふたのずれ</button><button data-turn="69">▶ 69回目 誤配置</button><a href="pot-failures/bare-agentic-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>12回目に搬送を開始し、37回目にふたがずれました。69回目にシンクへの配置が成立し、最後まで鍋と中身は近い位置にありました。</p><p><b>考察</b>シンクに置く操作は完了しています。中身を見落としたのか、片付け先をシンクと解釈したのかは区別できません。</p></div></article><article id="bare-direct-leftover"><div class="top"><small>06　Direct　/　残りあり</small><h3>中身が離れ、鍋はシンクへ</h3></div>
+<video controls playsinline preload="none" aria-label="06　Direct　/　残りあり 中身が離れ、鍋はシンクへ" poster="pot-failures/bare-direct-leftover.jpg" src="pot-failures/bare-direct-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="46">▶ 46回目 中身が分離</button><a href="pot-failures/bare-direct-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>7回目にふたがずれ、28回目に搬送を開始。46回目に中身が鍋から20 cm以上離れ、47回目に鍋をシンクに置きました。</p><p><b>考察</b>目的地の選択と中身の保持の両方に課題があります。中身が離れた時点で、すでにシンク付近まで来ていました。</p></div></article><article id="bare-orchestrated-leftover"><div class="top"><small>07　Orchestrated　/　残りあり</small><h3>シンクの真上付近で停止</h3></div>
+<video controls playsinline preload="none" aria-label="07　Orchestrated　/　残りあり シンクの真上付近で停止" poster="pot-failures/bare-orchestrated-leftover.jpg" src="pot-failures/bare-orchestrated-leftover.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="25">▶ 25回目 シンクに接近</button><button data-turn="37">▶ 37回目 停止付近</button><a href="pot-failures/bare-orchestrated-leftover.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>最終時点でシンク中心まで水平約8 cm、鍋の高さは約98 cmでした。シンク内の判定は一度も成立していません。</p><p><b>考察</b>シンク側に移動しましたが、水平距離だけでは配置の成否を判断できません。高さと支持面の確認も必要です。</p></div></article><article id="bare-orchestrated-empty"><div class="top"><small>08　Orchestrated　/　空</small><h3>鍋を動かしても搬送が続かない</h3></div>
+<video controls playsinline preload="none" aria-label="08　Orchestrated　/　空 鍋を動かしても搬送が続かない" poster="pot-failures/bare-orchestrated-empty.jpg" src="pot-failures/bare-orchestrated-empty.mp4"></video>
+<div class="body"><div class="controls"><button data-turn="20">▶ 20回目 搬送開始</button><button data-turn="58">▶ 58回目 持ち上げ</button><a href="pot-failures/bare-orchestrated-empty.mp4" download>MP4保存 ↓</a></div>
+<p><b>観測</b>20回目に搬送開始の条件を満たしました。22回目にシンクまで約4.40 mに近づいた後は距離を縮められず、最後は4.55 mでした。</p><p><b>考察</b>鍋の近くで手先を動かし続けました。安定してつかめたか、持ち直す必要があるかを判定する仕組みが検証候補です。</p></div></article></div>
+<h2 id="analysis">能力別の分析</h2>
+<p>最も直接的な証拠があるのは、把持の維持と手を離すタイミングです。落下した3件では、残りの判断で鍋を回収できませんでした。</p>
+<dl>
+<dt>認識</dt><dd>全12試行で鍋を動かせました。ふたのずれは偶然にも起こるため、中身を見て正しく認識した証拠にはなりません。</dd>
+<dt>行動</dt><dd>搬送を始めても、鍋を目的地まで運び切れない場合がありました。特に<a href="#bare-orchestrated-empty">試行08</a>では、持ち上げた後もテーブル付近にとどまりました。</dd>
+<dt>計画</dt><dd>依頼文だけでは残りのある鍋もシンクに向かいました。ルールを伝えると誤配置はなくなりましたが、冷蔵庫への収納は3件とも未達でした。扉を開け、鍋を持ち直し、棚に載せる各工程の進捗を確認する必要があります。</dd>
+<dt>記憶</dt><dd>Directは毎回履歴をリセットし、AgenticとOrchestratedは履歴を引き継ぎました。成功は順に1/4、2/4、1/4です。1回の指令数なども異なるため、この差から記憶の効果は切り分けられません。</dd>
+<dt>物理的な微調整</dt><dd><a href="#guided-direct-leftover">試行01・02</a>は閉じる指令中に落下し、<a href="#guided-orchestrated-leftover">試行03</a>は開く指令の後に落下しました。把持の安定性と棚が鍋を支えているかを別々に確認する必要があります。</dd>
+<dt>失敗からの復帰</dt><dd>落下や扉の前での停滞が続きました。鍋の位置や進捗が変わらないときに、視点変更・再把持・再計画へ切り替えられるかが次の検証点です。</dd>
+</dl>
+<h2>次に切り分けたいこと</h2>
+<p>今回のOrchestratedで提案を出すのは、手先と台車の位置を保ってグリッパーを開く手書きの制御プログラムです。学習済みの制御モデルを導入する実験と、Astraの推論設定をlowからhighに変える実験を分けると、制御と推論のどちらが改善に寄与するかを比較できます。</p>
+<p>次回は中身の判定、目的地、現在の工程を記録し、同じ初期配置で中身だけを変えて複数回試すと、認識と計画のどちらで判断が分かれたかを調べられます。</p>
+<footer><b>判定方法と限界</b><p>全条件でseed 5を使い、各組み合わせは1試行です。空と残りありでは鍋の初期位置も違います。判断1回はモデルの応答1件で、動画は判断ごとの画像です。判断の途中の動きは制御ステップごとの記録で確認しました。</p>
+<p>鍋の中心が正しい設備の内部にあり、手先が鍋から25 cmを超えて離れた場合に配置成功としました。中身の保持と扉を閉める動作は判定に含めていません。中身の分離は鍋と中身の中心間距離が20 cmを超えた時点です。</p>
+<a href="pot150/scores.json" download>判定データ（JSON）</a>　<a href="pot150.html">全12試行の比較と実験条件</a>　<a href="pot-success.html">成功動画と3方式の解説</a></footer></main>
+<script>
+for(const card of document.querySelectorAll('article')){
+ const video=card.querySelector('video')
+ for(const button of card.querySelectorAll('button')){
+  button.onclick=()=>{
+   const seek=()=>{video.currentTime=Math.max(0,(Number(button.dataset.turn)+4)/10-1.5)}
+   if(video.readyState)seek()
+   else video.addEventListener('loadedmetadata',seek,{once:true})
+   video.play().catch(()=>{button.textContent='動画の再生ボタンを押してください'})
+  }
+ }
+}
+</script></html>
