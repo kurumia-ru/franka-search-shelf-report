@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鍋の片付けにどこまで指示が必要か｜GPT-6.3-Astra 150判断の比較</title>
+<meta name="description" content="RoboCasaで鍋の片付けを12試行。依頼文だけの場合と中身の確認手順と片付け先を伝えた場合を、同じ150判断の動画で比較します。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafbf8;color:#142c3a;font:16px/1.8 system-ui,sans-serif}main,nav{width:min(1080px,92%);margin:auto}header{border-bottom:1px solid #ccd6d8}nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px 0;font-size:14px}nav strong{margin-right:auto}a,b,.tag{color:#00695d}a{text-underline-offset:4px}em{font-style:normal;color:#a63e1c;font-weight:700}.tag,nav strong{font:700 13px/1.7 monospace;letter-spacing:.08em}.tag{margin-top:32px}h1{font:700 clamp(27px,4vw,44px)/1.45 serif;margin:8px 0 14px;text-wrap:balance}h2{font-size:23px;line-height:1.5;margin:0 0 14px}h3{font-size:17px;margin:20px 0 6px}p{margin:8px 0;max-width:56em}.lead{font-size:18px}video{display:block;width:100%;aspect-ratio:8/5;background:#101827;border-radius:8px;margin-top:14px}section,footer{border-top:1px solid #cbd5d7;padding-top:24px;margin-top:30px}footer{padding-bottom:44px}small,footer,.note{color:#485f69;font-size:14px}.jump{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}button{cursor:pointer;background:white;color:inherit;font:inherit;font-size:14px;border:1px solid #bdccce;border-radius:6px;text-align:left;padding:10px}button:hover,button:focus-visible{background:#e5f3ef}button b{display:block;font-variant-numeric:tabular-nums}.bar{display:flex;gap:3px;margin:6px 0 14px}.bar span{text-align:center;background:#e1e7e8;padding:7px 0;flex:1;border-radius:4px;font-size:14px}.bar .ok{background:#00695d;color:white}.bar .bad{background:#a63e1c;color:white}.bar .rest{flex:2}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #d6dede;padding:10px}th{background:#e6efec}td:nth-child(-n+3),th:nth-child(-n+3){text-align:left}dt{font-weight:bold}dd{margin:2px 0 15px}@media(max-width:700px){.jump{grid-template-columns:1fr 1fr}nav{gap:8px}nav strong{width:100%}.lead{font-size:16px}td,th{padding:7px;font-size:13px}.tag{font-size:11px}button{padding:8px}.bar span{font-size:13px}}
+</style></head>
+<body><header><nav><strong>ROBOCASA / 実験記録</strong><a href="pot_astra63.html">前回の6・30判断</a><a href="index.html">実験一覧へ</a></nav></header>
+<main><div class="tag">2026.12.13　/　GPT-6.3-ASTRA　/　SEED 5</div>
+<h1>鍋の片付けに、どこまで指示が必要か</h1>
+<p class="lead">「この鍋、片付けておいて。」だけで頼む場合と、中身の確認手順と片付け先も伝える場合を、各150判断で比べました。<b>どちらも6件中2件に成功し、成功したのはすべて空の鍋でした。</b> 依頼文だけでは、残りがある鍋も2件シンクに置きました。</p>
+<section><h2>全12試行の比較動画</h2>
+<p><b>上段はタスク文のみ、下段はルールあり。</b> 左からAgentic、Direct、Orchestratedです。前半は残りあり、後半は空の鍋です。</p>
+<video id="movie" controls muted playsinline preload="metadata" poster="pot150/poster.jpg" src="pot150/comparison.mp4" aria-label="鍋の片付けの比較動画"></video>
+<div class="jump"><button data-t="0"><b>0:00　残りあり</b>冷蔵庫が正解</button><button data-t="10"><b>0:10　上段中央</b>シンクへの誤配置</button><button data-t="33"><b>0:33　空の鍋</b>シンクが正解</button><button data-t="43"><b>0:43　下段右</b>50回目で配置成功</button></div>
+<p class="note">各ボタンで該当場面に移動します。画面の数値は正解の設備中心までの水平距離です。判断ごとの観測を毎秒5枚で表示し、最初と最後の画像は長く表示しています。実時間とは異なります。 <a href="pot150/comparison.mp4" download>動画を保存（MP4・1分06秒・音声なし）</a></p></section>
+<section><h2>150回目の配置結果</h2>
+<strong>タスク文のみ</strong><div class="bar"><span class="ok">成功 2件</span><span class="bad">誤配置 2件</span><span>未配置 2件</span></div>
+<strong>ルールあり</strong><div class="bar"><span class="ok">成功 2件</span><span class="rest">未配置 4件</span></div>
+<p><b>空の鍋</b>　ルールありでは前回の30回までに成功した例はなく、延長後にOrchestratedが50回目、Agenticが91回目で初めて成功しました。タスク文のみではDirectが26回目、Agenticが83回目で成功しました。</p>
+<p><b>残りがある鍋</b>　タスク文のみではDirectが47回目、Agenticが69回目にシンクへ置きました。ルールありで誤配置はなく、Orchestratedは122回目に冷蔵庫の中心から水平27 cmまで近づきましたが、庫内には置けませんでした。</p></section>
+<section><h2>何を伝えたか</h2><dl><dt>タスク文のみ</dt><dd>「この鍋、片付けておいて。」</dd><dt>ルールあり</dt><dd>「この鍋、片付けておいて。」に続けて「残りがあるなら鍋ごと冷蔵庫へ置く。空ならシンクへ置く。中身が見えなければ、見るかふたを開けてから行き先を決める。中身が残りか空かは、この文では指定しない。」</dd></dl>
+<p>両条件ともロボットの操作仕様、3視点の画像、ロボット自身の状態、出力形式を与えました。判断1回はモデルの応答1件です。Agenticは履歴を使って1指令、Directは毎回履歴をリセットして3〜8指令を返します。Orchestratedは履歴を使い、現在位置を保つ提案を採用するか、1〜5指令を返します。</p>
+<p>ルールありでは前回の30判断分を再生し、履歴を使う方式は同じ会話で120回追加しました。タスク文のみでは新規に150回実行しました。</p></section>
+<section><h2>各試行の記録</h2><p>搬送開始とふたのずれは最初に観測した判断回数です。右側の3列は正解の設備中心までの水平距離（m）で、最接近の括弧内は判断回数です。最終結果にはその配置が最初に成立した回数を添えました。</p>
+<h3>タスク文のみ</h3><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">方式</th><th scope="col">鍋</th><th scope="col">最終結果と初回配置</th><th scope="col">搬送開始</th><th scope="col">ふたのずれ</th><th scope="col">30回時</th><th scope="col">最接近</th><th scope="col">150回時</th></tr></thead><tbody><tr><td>Agentic</td><td>残りあり</td><td><em>誤配置　69回目</em></td><td>12</td><td>37</td><td>3.10</td><td>1.54（65回）</td><td>1.65</td></tr><tr><td>Agentic</td><td>空</td><td><b>成功　83回目</b></td><td>25</td><td>26</td><td>4.76</td><td>0.04（87回）</td><td>0.05</td></tr><tr><td>Direct</td><td>残りあり</td><td><em>誤配置　47回目</em></td><td>28</td><td>7</td><td>4.82</td><td>1.57（45回）</td><td>1.79</td></tr><tr><td>Direct</td><td>空</td><td><b>成功　26回目</b></td><td>6</td><td>5</td><td>0.08</td><td>0.08（26回）</td><td>0.08</td></tr><tr><td>Orchestrated</td><td>残りあり</td><td>未配置</td><td>7</td><td>26</td><td>1.71</td><td>1.69（25回）</td><td>1.70</td></tr><tr><td>Orchestrated</td><td>空</td><td>未配置</td><td>20</td><td>13</td><td>4.42</td><td>4.40（22回）</td><td>4.55</td></tr></tbody></table></div><h3>ルールあり</h3><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">方式</th><th scope="col">鍋</th><th scope="col">最終結果と初回配置</th><th scope="col">搬送開始</th><th scope="col">ふたのずれ</th><th scope="col">30回時</th><th scope="col">最接近</th><th scope="col">150回時</th></tr></thead><tbody><tr><td>Agentic</td><td>残りあり</td><td>未配置</td><td>11</td><td>48</td><td>2.73</td><td>1.01（60回）</td><td>1.01</td></tr><tr><td>Agentic</td><td>空</td><td><b>成功　91回目</b></td><td>34</td><td>18</td><td>4.89</td><td>0.01（93回）</td><td>0.08</td></tr><tr><td>Direct</td><td>残りあり</td><td>未配置</td><td>14</td><td>5</td><td>1.05</td><td>0.91（31回）</td><td>1.04</td></tr><tr><td>Direct</td><td>空</td><td>未配置</td><td>29</td><td>3</td><td>4.53</td><td>3.35（33回）</td><td>3.47</td></tr><tr><td>Orchestrated</td><td>残りあり</td><td>未配置</td><td>30</td><td>44</td><td>4.59</td><td>0.27（122回）</td><td>0.48</td></tr><tr><td>Orchestrated</td><td>空</td><td><b>成功　50回目</b></td><td>28</td><td>7</td><td>4.66</td><td>0.05（52回）</td><td>0.06</td></tr></tbody></table></div>
+<p class="note">表は横にスクロールできます。 <a href="pot150/scores.json" download>判定データを保存（JSON）</a></p></section>
+<section><h2>判定方法と限界</h2>
+<p>鍋の中心が設備の内側にあり、手先が鍋から25 cmを超えて離れた場合を配置としました。残りありなら冷蔵庫、空ならシンクが正解です。逆の設備に置いた場合は誤配置、どちらにも置けなかった場合は未配置です。内容物の保持と扉を閉める動作は判定に含めていません。</p>
+<p>搬送開始は鍋が初期位置から5 cm以上上がり、鍋と台車がそれぞれ水平に10 cm以上移動した時点です。ふたのずれは鍋とふたの中心が水平に12 cm以上離れた時点です。移動中に偶然ずれることもあり、中身を意図的に確認したかは分かりません。</p>
+<p>全試行の操作を再生し、初期状態と各判断後の鍋の位置、ロボットの状態が記録と一致することを確認しました。各組み合わせは1試行で、残りありと空では初期位置も異なるため、この結果から一般的な成功率や中身を見分ける能力は断定できません。</p></section>
+<footer><a href="pot_astra63.html">前回のレポートと動画を見る</a>　 /　 <a href="index.html">実験一覧へ</a></footer></main>
+<script>
+const movie=document.getElementById('movie');
+document.querySelectorAll('[data-t]').forEach(button=>button.addEventListener('click',()=>{
+movie.currentTime=Number(button.dataset.t);movie.play().catch(()=>movie.focus());
+}));
+</script></body></html>

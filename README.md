@@ -15,3 +15,4 @@ GitHub Pages:
 - 依頼と写真だけで片付けられるか: https://kurumia-ru.github.io/franka-search-shelf-report/pot_ask.html
 - Astra に鍋を片付けさせた: https://kurumia-ru.github.io/franka-search-shelf-report/pot_astra.html
 - GPT-6.3-Astra の鍋の片付け実験（6判断と30判断の比較動画） https://kurumia-ru.github.io/franka-search-shelf-report/pot_astra63.html
+- 鍋の片付けにどこまで指示が必要か（150判断の比較動画） https://kurumia-ru.github.io/franka-search-shelf-report/pot150.html
