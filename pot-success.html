@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空の鍋をシンクへ｜成功した4試行の動画</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#152c35;font:16px/1.8 system-ui,sans-serif}
+nav,main{width:min(1160px,92%);margin:auto}nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+nav{padding:16px 0;border-bottom:1px solid #cfdcd9;font-size:14px}a{color:#006657;text-underline-offset:4px}
+header{margin:38px 0 26px}small,nav strong{font:700 13px monospace;letter-spacing:.08em;color:#18665d}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.35;margin:10px 0}p{margin:8px 0}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+article{background:white;border-radius:16px;border:1px solid #d6e2df;overflow:hidden}
+.row,footer{padding:14px 18px}h2{font-size:22px;line-height:1.3;margin:3px 0}
+b{background:#dbf5ea;color:#085346;padding:4px 10px;border-radius:8px;font-size:14px}
+video{width:100%;aspect-ratio:780/576;display:block;background:#101827}
+button{font:inherit;cursor:pointer;border:none;padding:10px 15px;border-radius:9px;color:white;background:#096456}
+button:hover{background:#07463e}footer,aside{font-size:14px}aside{margin:26px 0 50px;color:#41555f}
+</style>
+<nav><strong>ROBOCASA / 実験記録</strong><a href="pot150.html">全12試行の比較へ</a><a href="index.html">実験一覧へ</a></nav>
+<main><header><small>GPT-6.3-ASTRA　/　SEED 5</small>
+<h1>空の鍋をシンクへ</h1>
+<p>全12試行のうち、150回目の判断で正しく配置できていた4試行です。いずれも空の鍋でした。</p>
+<p>左は正面、右上は左側、右下は手先の映像です。各動画は最初から最後まで再生できます。</p></header><section>
+<article id="bare-direct">
+<div class="row"><div><small>タスク文のみ</small><h2>Direct</h2></div><b>初成功　26回目</b></div>
+<video controls playsinline preload="none" aria-label="タスク文のみ Direct" poster="pot-success/bare-direct.jpg" src="pot-success/bare-direct.mp4"></video>
+<footer><button data-time="3.0">▶ 配置の3秒前から</button><a download href="pot-success/bare-direct.mp4">MP4を保存 ↓</a></footer>
+</article><article id="guided-orchestrated">
+<div class="row"><div><small>ルールあり</small><h2>Orchestrated</h2></div><b>初成功　50回目</b></div>
+<video controls playsinline preload="none" aria-label="ルールあり Orchestrated" poster="pot-success/guided-orchestrated.jpg" src="pot-success/guided-orchestrated.mp4"></video>
+<footer><button data-time="7.800000000000001">▶ 配置の3秒前から</button><a download href="pot-success/guided-orchestrated.mp4">MP4を保存 ↓</a></footer>
+</article><article id="bare-agentic">
+<div class="row"><div><small>タスク文のみ</small><h2>Agentic</h2></div><b>初成功　83回目</b></div>
+<video controls playsinline preload="none" aria-label="タスク文のみ Agentic" poster="pot-success/bare-agentic.jpg" src="pot-success/bare-agentic.mp4"></video>
+<footer><button data-time="14.399999999999999">▶ 配置の3秒前から</button><a download href="pot-success/bare-agentic.mp4">MP4を保存 ↓</a></footer>
+</article><article id="guided-agentic">
+<div class="row"><div><small>ルールあり</small><h2>Agentic</h2></div><b>初成功　91回目</b></div>
+<video controls playsinline preload="none" aria-label="ルールあり Agentic" poster="pot-success/guided-agentic.jpg" src="pot-success/guided-agentic.mp4"></video>
+<footer><button data-time="16.0">▶ 配置の3秒前から</button><a download href="pot-success/guided-agentic.mp4">MP4を保存 ↓</a></footer>
+</article></section><aside>
+<p>「タスク文のみ」では「この鍋、片付けておいて。」と依頼し、「ルールあり」では中身の確認方法と片付け先も伝えました。</p>
+<p>鍋の中心がシンク内にあり、手先が鍋から25 cmを超えて離れると、動画に「IN SINK」と表示されます。初成功はこの条件を初めて満たした判断回数です。</p>
+<p>各動画は約32秒、音声なしです。判断ごとの画像を毎秒5枚で表示し、最初と最後は1秒ずつ表示します。実際の動作速度とは異なります。</p>
+<a href="pot150.html">全12試行の動画と判定結果を見る →</a></aside></main>
+<script>
+for(const card of document.querySelectorAll('article')){
+ const v=card.querySelector('video'), b=card.querySelector('button')
+ b.onclick=()=>{
+   const jump=()=>{v.currentTime=Number(b.dataset.time)}
+   if(v.readyState) jump()
+   else v.addEventListener('loadedmetadata',jump,{once:true})
+   v.play().catch(()=>{b.textContent='動画の再生ボタンを押してください'})
+ }
+}
+</script></html>
