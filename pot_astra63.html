@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GPT-6.3-Astra は鍋を片付けられたか｜RoboCasa 実験記録</title>
-<meta name="description" content="鍋の片付けを3方策、2種類の中身で検証。12試行の観測動画、全190件の指令の集計と考察。">
+<meta name="description" content="鍋の片付けを3方策、2種類の中身で検証。6判断から30判断に延長し、鍋を搬送できたかを動画と位置記録で検証。">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142c3a;background:#fafbf8;font:16px/1.8 system-ui,"Hiragino Sans",sans-serif}main,nav{width:min(1080px,92%);margin:auto}header{border-bottom:1px solid #ccd6d8}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav{padding:15px 0;font-size:14px}nav strong,.tag{font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.09em}a,.tag{color:#00695d}a{text-underline-offset:4px}a:hover{color:#a44221}.intro{padding:38px 0 22px}h1,h2,p{margin:0}h1{font:700 clamp(27px,4.1vw,46px)/1.45 serif;letter-spacing:.015em;margin:10px 0 14px;text-wrap:balance}h2{font-size:23px;line-height:1.5;margin-bottom:14px}.intro p{font-size:clamp(16px,1.7vw,19px)}.intro b{color:#a43c1c}video{display:block;width:100%;aspect-ratio:18/7;background:#122634;border-radius:8px}figure{margin:0}figcaption,small,footer{color:#485f69;font-size:14px}figcaption{margin:10px 0 17px}.chapters{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}button{font:inherit;text-align:left;border:1px solid #bdccce;color:inherit;border-radius:6px;background:white;padding:11px;cursor:pointer;font-size:14px}button span{display:block;font-size:13px;font-weight:bold}button:hover{border-color:#00695d}button[aria-pressed=true]{color:white;background:#00695d;border-color:#00695d}button:focus-visible{outline:3px solid #d78a32}section,footer{border-top:1px solid #cbd5d7;padding:30px 0;margin-top:32px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;border-bottom:1px solid #d6dede}th{background:#e6efec}td:first-child,th:first-child{text-align:left}td:last-child{color:#a43c1c}.note{margin-top:14px;font-size:15px}dt{font-weight:bold;color:#00695d}dd{margin:0 0 13px}footer{padding-bottom:50px}footer a{display:inline-block;margin:5px 20px 5px 0}summary{cursor:pointer;font-weight:bold}details p{margin-top:10px}
 @media(max-width:930px){.chapters{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.chapters{grid-template-columns:repeat(2,1fr)}.intro{padding:24px 0 18px}nav{gap:6px;font-size:13px}button{padding:8px}section{padding:22px 0 0}td,th{padding:8px}nav strong{font-size:11px}.tag{font-size:11px}}
@@ -18,9 +18,44 @@
 <div class="tag">2026.12.13　 /　 PANDAOMRON　 /　 SEED 5 + 6</div>
 <h1>GPT-6.3-Astra は鍋を片付けられたか</h1>
 <p>「この鍋、片付けておいて。」残り物があれば冷蔵庫へ、空ならシンクへ運ぶ課題です。<br>
-<b>12試行とも搬送先に届きませんでした。</b> 3方策と2種類の中身を、異なる2つの初期配置で試しました。全190件の指令のうち、台車の移動は1試行の2件だけでした。</p>
+<b>判断上限を6回から30回に増やすと、6試行中5試行で鍋を運び始めました。</b> 冷蔵庫やシンクに置けた試行はありませんでした。</p>
 </div>
-<h2>追加の6試行 ｜ seed 6</h2><figure>
+<h2>30判断の観測動画 ｜ seed 5</h2>
+<figure><video id="long" controls playsinline muted preload="metadata" poster="pot63/extended.jpg" aria-label="延長6試行の観測動画" src="pot63/extended.mp4"><a href="pot63/extended.mp4">動画を開く</a></video>
+<figcaption>左から第三者視点、上方、手首カメラ。各判断後の画像は0.5秒、終了時は1秒表示します。実時間とは異なります。全1分36秒、音声なし。下のボタンから各試行に移動できます。</figcaption>
+<div class="chapters" aria-label="延長した試行を選択"><button data-time="0"><span>Agentic</span>残りあり　0:00</button>
+<button data-time="16"><span>Agentic</span>空　0:16</button>
+<button data-time="32"><span>Direct</span>残りあり　0:32</button>
+<button data-time="48"><span>Direct</span>空　0:48</button>
+<button data-time="64"><span>Orchestrated *</span>残りあり　1:04</button>
+<button data-time="80"><span>Orchestrated *</span>空　1:20</button>
+</div></figure>
+<section><h2>最も進んだ試行では、冷蔵庫の前まで約3.64 m移動</h2>
+<p>Directで残り物がある鍋を扱った試行です。14回目の判断で搬送が始まり、30回目には冷蔵庫の前に着きました。鍋の中心から冷蔵庫の中心までの水平距離は約4.69 mから約1.05 mに縮まりました。鍋は傾いており、扉は閉じたままです。</p>
+<p>空の鍋では、Directと簡易Orchestratedが29回目と28回目に搬送を始めました。Agenticでは台車を動かす指令がなく、30回目までに搬送には進みませんでした。</p>
+<div class="photos"><figure><img loading="lazy" src="pot63/end30_agentic_leftover.jpg" alt="Agentic、残りありの30判断後"><figcaption>Agentic ／ 残りあり<br>鍋の水平移動　<b>2.08 m</b></figcaption></figure>
+<figure><img loading="lazy" src="pot63/end30_agentic_empty.jpg" alt="Agentic、空の30判断後"><figcaption>Agentic ／ 空<br>鍋の水平移動　<b>0.01 m</b></figcaption></figure>
+<figure><img loading="lazy" src="pot63/end30_direct_leftover.jpg" alt="Direct、残りありの30判断後"><figcaption>Direct ／ 残りあり<br>鍋の水平移動　<b>3.64 m</b></figcaption></figure>
+<figure><img loading="lazy" src="pot63/end30_direct_empty.jpg" alt="Direct、空の30判断後"><figcaption>Direct ／ 空<br>鍋の水平移動　<b>0.78 m</b></figcaption></figure>
+<figure><img loading="lazy" src="pot63/end30_orchestrated_leftover.jpg" alt="Orchestrated *、残りありの30判断後"><figcaption>Orchestrated * ／ 残りあり<br>鍋の水平移動　<b>0.34 m</b></figcaption></figure>
+<figure><img loading="lazy" src="pot63/end30_orchestrated_empty.jpg" alt="Orchestrated *、空の30判断後"><figcaption>Orchestrated * ／ 空<br>鍋の水平移動　<b>0.65 m</b></figcaption></figure>
+</div></section>
+<section><h2>同じ試行の6回目と30回目を比較</h2>
+<p>前回の12試行のうちseed 5の6試行を延長しました。先頭6回の指令を再生し、ロボットの状態と鍋の位置が前回の終了時と一致することを確認してから、各24回、合計144回の判断を追加しました。独立した試行数は12のままです。</p>
+<div class="scroll" role="region" tabindex="0" aria-label="延長試行の比較"><table><thead><tr><th>方策</th><th>中身</th><th>搬送開始</th><th>鍋の移動</th><th>台車の移動</th><th>制御時間</th><th>残り・6回</th><th>残り・30回</th></tr></thead><tbody><tr><td>Agentic</td><td>残りあり</td><td>11回目</td><td>2.08 m</td><td>2.13 m</td><td>7.45 秒</td><td>4.69 m</td><td>2.73 m</td></tr>
+<tr><td>Agentic</td><td>空</td><td>未到達</td><td>0.01 m</td><td>0.00 m</td><td>7.20 秒</td><td>4.88 m</td><td>4.89 m</td></tr>
+<tr><td>Direct</td><td>残りあり</td><td>14回目</td><td>3.64 m</td><td>3.55 m</td><td>44.85 秒</td><td>4.69 m</td><td>1.05 m</td></tr>
+<tr><td>Direct</td><td>空</td><td>29回目</td><td>0.78 m</td><td>0.69 m</td><td>36.65 秒</td><td>4.90 m</td><td>4.53 m</td></tr>
+<tr><td>Orchestrated *</td><td>残りあり</td><td>30回目</td><td>0.34 m</td><td>0.39 m</td><td>18.25 秒</td><td>4.70 m</td><td>4.59 m</td></tr>
+<tr><td>Orchestrated *</td><td>空</td><td>28回目</td><td>0.65 m</td><td>0.55 m</td><td>12.75 秒</td><td>4.90 m</td><td>4.66 m</td></tr>
+</tbody></table></div>
+<p class="note">移動は開始時から終了時までの水平変位です。残りは鍋と搬送先の中心間の水平距離です。制御時間には推論待ちを含めていません。* Orchestrated は静止を提案する簡易版です。</p>
+<p class="note">今回の集計では、鍋の中心が開始時より5 cm以上高く、鍋と台車がともに初期位置から水平に10 cm以上移動した最初の判断を搬送開始としました。20 Hzの位置記録と画像を照合しました。接触ログでは指が触れた相手を特定できず、安定した把持や中身の保持は未確認です。</p>
+<p class="note">同じ判断回数でも、方策ごとの指令数と制御時間は異なります。搬送が始まっても目的地に向かったとは限りません。収納は鍋を冷蔵庫またはシンクの内側に置けたかで判定しました。</p>
+</section>
+<section><h2>元の実験 ｜ 6判断で止めた場合</h2>
+<p>以下は延長前の記録です。3方策・2種類の中身・2つの初期配置で計12試行を実施しました。6回目までに鍋を運び始めた試行はありません。全190件の指令のうち、台車の操作は鍋が落ちた後の2件でした。</p></section>
+<h2>6判断の動画 ｜ seed 6</h2><figure>
 <video id="movie6" controls playsinline muted preload="metadata" poster="pot63/seed6.jpg" aria-label="3視点で見る鍋の片付け追加6試行（seed 6）" src="pot63/seed6.mp4"><a href="pot63/seed6.mp4">観測動画を開く</a></video>
 <figcaption>左から第三者視点、上方、手首カメラ。開始時と各判断後の画像を1秒ずつ表示します。全42秒、音声なし。下のボタンで各試行を再生できます。</figcaption>
 <div class="chapters" aria-label="試行を選択">
@@ -31,7 +66,7 @@
 <button data-time="28"><span>Orchestrated *</span>残りあり　0:28</button>
 <button data-time="35"><span>Orchestrated *</span>空　0:35</button>
 </div></figure>
-<section><h2>鍋が落ちてから台車が動いた</h2><p>簡易Orchestratedで空の鍋を扱った試行です。動画の35秒から、鍋がカウンターの縁を越える様子を確認できます。4回目の腕の操作後には鍋の中心が高さ71.1 cmまで下がり、その後の2回で台車が動きました。終了時の鍋の高さは9.1 cmで、シンクまでの水平距離は94.2 cmでした。</p><div class="photos pair"><figure><img loading="lazy" src="pot63/fall3.jpg" alt="3回目の操作後、鍋の高さ99.6 cm"><figcaption>3回目 ／ 腕<br>鍋の高さ 99.6 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall4.jpg" alt="4回目の操作後、鍋の高さ71.1 cm"><figcaption>4回目 ／ 腕<br>鍋の高さ 71.1 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall5.jpg" alt="5回目の操作後、鍋の高さ11.7 cm"><figcaption>5回目 ／ 台車<br>鍋の高さ 11.7 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall6.jpg" alt="6回目の操作後、鍋の高さ9.1 cm"><figcaption>6回目 ／ 台車<br>鍋の高さ 9.1 cm</figcaption></figure></div><p class="note">この配置ではシンクが冷蔵庫より近く、既存の距離と高さによる判定は開始時から「シンク」を返しました。終了画像と鍋の座標を照合し、シンク内に置けていないため未達としました。</p></section><section><h2>初回の6試行 ｜ seed 5</h2><figure>
+<section><h2>鍋が落ちてから台車が動いた</h2><p>簡易Orchestratedで空の鍋を扱った試行です。動画の35秒から、鍋がカウンターの縁を越える様子を確認できます。4回目の腕の操作後には鍋の中心が高さ71.1 cmまで下がり、その後の2回で台車が動きました。終了時の鍋の高さは9.1 cmで、シンクまでの水平距離は94.2 cmでした。</p><div class="photos pair"><figure><img loading="lazy" src="pot63/fall3.jpg" alt="3回目の操作後、鍋の高さ99.6 cm"><figcaption>3回目 ／ 腕<br>鍋の高さ 99.6 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall4.jpg" alt="4回目の操作後、鍋の高さ71.1 cm"><figcaption>4回目 ／ 腕<br>鍋の高さ 71.1 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall5.jpg" alt="5回目の操作後、鍋の高さ11.7 cm"><figcaption>5回目 ／ 台車<br>鍋の高さ 11.7 cm</figcaption></figure><figure><img loading="lazy" src="pot63/fall6.jpg" alt="6回目の操作後、鍋の高さ9.1 cm"><figcaption>6回目 ／ 台車<br>鍋の高さ 9.1 cm</figcaption></figure></div><p class="note">この配置ではシンクが冷蔵庫より近く、既存の距離と高さによる判定は開始時から「シンク」を返しました。終了画像と鍋の座標を照合し、シンク内に置けていないため未達としました。</p></section><section><h2>6判断の動画 ｜ seed 5</h2><figure>
 <video id="movie" controls playsinline muted preload="metadata" poster="pot63/preview.jpg" aria-label="3視点で見る鍋の片付け初回6試行（seed 5）" src="pot63/observations.mp4"><a href="pot63/observations.mp4">観測動画を開く</a></video>
 <figcaption>左から第三者視点、上方、手首カメラ。開始時と各判断後の画像を1秒ずつ表示します。全42秒、音声なし。下のボタンで各試行を再生できます。</figcaption>
 <div class="chapters" aria-label="試行を選択">
@@ -43,7 +78,7 @@
 <button data-time="35"><span>Orchestrated *</span>空　0:35</button>
 </div></figure></section>
 <section>
-<h2>12試行の結果</h2>
+<h2>6判断時点の12試行の結果</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="各条件の結果。横にスクロールできます">
 <table><thead><tr><th>Seed</th><th>方策</th><th>鍋の中身</th><th>指令数</th><th>台車</th><th>閉じる指令</th><th>制御時間</th><th>呼出時間</th><th>鍋の位置変化</th><th>搬送先まで</th><th>結果</th></tr></thead><tbody>
 <tr><td>5</td><td>Agentic</td><td>残りあり</td><td>6</td><td>0</td><td>1</td><td>1.45 秒</td><td>31.6 秒</td><td>8.1 mm</td><td>4.686 m</td><td>未達</td></tr>
@@ -78,14 +113,14 @@
 <p>モデルに依頼文と片付けの規則、3視点の画像、ロボットの状態を渡しました。鍋の中身や物体の座標は伝えず、中身が見えなければ覗くか、ふたを開けて確認するよう指示しました。</p>
 <dl><dt>Agentic</dt><dd>同じCodexセッションで過去の観測と指令を参照しながら、毎回1つの目標を返します。</dd>
 <dt>Direct</dt><dd>毎回新しいCodexセッションで、現在の観測から3～8件の指令をまとめて返します。</dd>
-<dt>Orchestrated *（簡易版）</dt><dd>下位方策は静止を提案し、モデルが採用するか修正します。2配置で計24回すべてでモデルが手先の指令を選びました。学習済みの下位方策は使っていません。</dd></dl>
+<dt>Orchestrated *（簡易版）</dt><dd>下位方策は静止を提案し、モデルが採用するか修正します。延長分を含む計72回すべてでモデルが手先の指令を選びました。学習済みの下位方策は使っていません。</dd></dl>
 </section>
-<section><h2>搬送に進めなかった理由をどう切り分けるか</h2>
-<p>モデルがふたの操作や把持の途中で、6回の判断を使い切った可能性があります。11試行で台車の指令がなく、残る1試行では鍋の落下後に台車が動きました。モデルが搬送先を正しく判断できたかは分かりません。</p>
-<p>判断回数をそろえても、実際の制御時間は1.40秒から9.75秒まで開きました。次の実験では制御時間と鍋の初期位置をそろえ、開蓋、持ち上げ、台車での搬送、収納して手を離すまでの各段階を記録します。複数の初期配置で試し、鍋を収納先の内側に置けたかを画像でも確認します。</p>
+<section><h2>6判断の結果をどう読むか</h2>
+<p>モデルがふたの操作や把持の途中で、6回の判断を使い切った可能性があります。6回目までの記録では11試行で台車の指令がなく、残る1試行では鍋の落下後に台車が動きました。モデルが搬送先を正しく判断できたかは分かりません。</p>
+<p>6回に判断回数をそろえても、実際の制御時間は1.40秒から9.75秒まで開きました。次の実験では制御時間と鍋の初期位置をそろえ、開蓋、持ち上げ、台車での搬送、収納して手を離すまでの各段階を記録します。複数の初期配置で試し、鍋を収納先の内側に置けたかを画像でも確認します。</p>
 </section><section><h2>比較の限界と実行環境</h2>
 <p><a href="https://research.nvidia.com/labs/srl/projects/astranomy/">NVIDIAのAstranomy</a>を参考にしたRoboCasa独自の短時間実験です。方策と中身の組み合わせごとに2試行です。方策によって制御時間が異なり、中身による鍋の初期位置の差もseed 5で約28 cm、seed 6で約11 cmありました。この結果から方策の優劣や一般的な成功率は判断できません。</p>
-<p>Codex CLI 0.149.1で gpt-6.3-astra を指定し、推論設定は low としました。全72回でモデル固有のメタデータが見つからず、既定情報を使用したという警告が出ました。別モデルに切り替わった記録はありません。</p>
+<p>Codex CLI 0.149.1で gpt-6.3-astra を指定し、推論設定は low としました。延長分を含む全216回でモデル固有のメタデータが見つからず、既定情報を使用したという警告が出ました。別モデルに切り替わった記録はありません。</p>
 </section>
 <footer><a href="pot_astra.html">集計対象外の旧モデル（GPT-6 Astra）の実験記録</a></footer>
 </main>
@@ -93,7 +128,7 @@
 for(const movie of document.querySelectorAll('video')){
 const buttons=[...movie.parentElement.querySelectorAll('[data-time]')];
 movie.addEventListener('play',()=>document.querySelectorAll('video').forEach(v=>{if(v!==movie)v.pause()}));
-function mark(){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Math.min(5,Math.floor(movie.currentTime/7))?'true':'false'))}
+function mark(){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Math.min(5,Math.floor(movie.currentTime/Number(buttons[1].dataset.time)))?'true':'false'))}
 buttons.forEach(b=>b.onclick=()=>{movie.currentTime=Number(b.dataset.time);movie.play().catch(()=>movie.focus());mark()});
 movie.addEventListener('timeupdate',mark);mark();
 }
