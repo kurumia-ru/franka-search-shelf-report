@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鍋を傾けると、いつこぼれる？｜水量別の比較動画</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1050px,94%);background:#f4f6f3;color:#143540;font:16px/1.7 system-ui,sans-serif;padding-bottom:48px}a{color:#076458;text-underline-offset:4px}nav,.links{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:14px}nav{padding:14px 0;border-bottom:1px solid #c6d5d1}nav a:first-child{margin-right:auto}h1{font-size:clamp(22px,4.3vw,36px);line-height:1.4;margin:22px 0 4px}p{margin:6px 0 14px}video{display:block;width:100%;max-height:68vh;aspect-ratio:1632/880;background:#0b202a;border-radius:12px}.links{margin:14px 0 24px}.mp4,button{border-radius:7px;padding:10px 14px;font-weight:600;cursor:pointer}.mp4{background:#086255;color:white;text-decoration:none}h2{font-size:21px;margin:20px 0 5px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}button{font:inherit;text-align:left;background:white;border:1px solid #c6d5d1;color:#143540}button:hover,button:focus-visible{border-color:#086255;background:#e3f3ef}b{display:block;font-size:24px;color:#076458}small{font-size:14px}details{margin-top:20px;padding:14px;background:white;border-radius:8px}summary{cursor:pointer}details p{margin:10px 0 0}
+@media(max-width:570px){.grid{gap:5px}button{font-size:13px;padding:9px 5px;text-align:center}small{font-size:12px}nav,.links{font-size:13px;gap:10px}body{font-size:15px}h2{font-size:18px}b{font-size:21px}}
+</style>
+</head>
+<body>
+<nav><a href="index.html">← 実験一覧</a><a href="pot-fluid.html">粒子モデルの実験</a><a href="pot-extend.html">運搬の延長結果</a></nav>
+<main>
+<h1>鍋を傾けると、いつこぼれる？</h1>
+<p>同じふたなしの鍋に水を30％、70％、95％入れ、同じ速さで60°まで傾けて水平に戻します。</p>
+<video controls playsinline preload="metadata" poster="pot-tilt/compare.jpg" src="pot-tilt/tilt.mp4" aria-label="初期水量の異なる3つの鍋を並べた比較動画"></video>
+<div class="links"><a class="mp4" href="pot-tilt/tilt.mp4">▶ MP4を直接開く</a><span>約11秒・約2 MB・音声なし</span><a href="pot-tilt/tilt.csv" download>計算結果 CSV ↓</a></div>
+<h2>こぼれ始める角度</h2>
+<p>水量を選ぶと、こぼれ始める少し前から再生します。</p>
+<div class="grid">
+<button data-time="4.2">左・水量30％<b>約45°</b><small>▶ 4.2秒から</small></button>
+<button data-time="2.2">中央・水量70％<b>約21°</b><small>▶ 2.2秒から</small></button>
+<button data-time="0.8">右・水量95％<b>約4°</b><small>▶ 0.8秒から</small></button>
+</div>
+<details open><summary>この動画の計算方法</summary>
+<p>RoboCasaの片手鍋を円筒で近似し、水面が水平に保たれると仮定して、0.5°ごとに鍋に残る水量を計算しました。流出率は最初に入れた水量に対する割合、残量は鍋の満水容量に対する割合です。</p>
+<p>流れ落ちる水や着水時の波紋は計算結果を見やすくするための表現です。急な動きによる水面の揺れや、水の重さが鍋に及ぼす力は含みません。前回の776粒を使った運搬実験とは計算方法が異なります。</p></details>
+</main>
+<script>
+const video=document.querySelector('video');
+for(const button of document.querySelectorAll('[data-time]')){
+ button.onclick=()=>{
+  const seek=()=>{video.currentTime=Number(button.dataset.time)};
+  video.onloadedmetadata=null;
+  if(video.readyState>=1)seek();else video.onloadedmetadata=seek;
+  video.play();
+  video.scrollIntoView({block:'nearest'});
+ };
+}
+</script>
+</body></html>
