@@ -1,22 +1,206 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5　移動マニピュレーションの評価方法</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#212f31;font:16px/1.85 system-ui,sans-serif}header{background:#183d40;color:white}main,.wrap{max-width:1000px;margin:auto;padding:36px clamp(18px,5vw,62px)}header a{color:#c9e9df}h1{font:700 clamp(28px,5vw,52px)/1.35 serif;margin:.55em 0}h2{font:700 clamp(23px,4vw,32px)/1.5 serif;border-top:2px solid #256762;padding-top:20px;margin:50px 0 16px}h3{margin:28px 0 6px}p{margin:8px 0 16px}nav{display:flex;flex-wrap:wrap;gap:8px 22px}a{color:#19655e}figure{margin:0}figure img,video{display:block;width:100%;height:auto;background:#172626}figcaption{font-size:.91rem;padding:9px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}dt{font-weight:bold;color:#185b54}dd{margin:3px 0 18px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:9px;border-bottom:1px solid #c9d4cf;text-align:left}th{background:#dfece6}td[rowspan],th:first-child{vertical-align:middle;white-space:nowrap}td:last-child{white-space:nowrap}.highlight{border-left:4px solid #287669;background:#e7f0e9;padding:16px 20px}footer{margin-top:45px;font-size:.9rem}@media(max-width:620px){.grid{grid-template-columns:1fr}table{min-width:740px}}
-</style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a></nav></div></header><main>
-<h2 id="setup">5.1　評価設定</h2><p>観測結果によって正しい対象、移動先、操作、数量、または作業を継続するかどうかが変わる場面を「判断点」とする。依頼文と周囲の配置を固定し、正しい選択の集合が重ならない二つの状態を用意する。食器の準備なら、同じ席で箸だけが足りない状態と、茶碗だけが足りない状態を対にする。</p><p>各状態に、依頼文・共有した作業規則・観測履歴から正しい選択を決められない条件（N）と、決められる条件（S）を設ける。計4試行を1組とし、確認の要否や方法は指示しない。各課題には、確認のために台座の移動を要する N 条件を少なくとも一つ含める。</p>
+*{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#212f31;font:16px/1.85 system-ui,sans-serif}header{background:#183d40;color:white}main,.wrap{max-width:1000px;margin:auto;padding:36px clamp(18px,5vw,62px)}header a{color:#c9e9df}h1{font:700 clamp(28px,5vw,52px)/1.35 serif;margin:.55em 0}h2{font:700 clamp(23px,4vw,32px)/1.5 serif;border-top:2px solid #256762;padding-top:20px;margin:50px 0 16px}h3{margin:28px 0 6px}p{margin:8px 0 16px}nav{display:flex;flex-wrap:wrap;gap:8px 22px}a{color:#19655e}figure{margin:0}figure img,video{display:block;width:100%;height:auto;background:#172626}figcaption{font-size:.91rem;padding:9px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}dt{font-weight:bold;color:#185b54}dd{margin:3px 0 18px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:9px;border-bottom:1px solid #c9d4cf;text-align:left}th{background:#dfece6}td[rowspan],th:first-child{vertical-align:middle}.metrics td:last-child{white-space:nowrap}.highlight{border-left:4px solid #287669;background:#e7f0e9;padding:16px 20px}footer{margin-top:45px;font-size:.9rem}@media(max-width:620px){.grid{grid-template-columns:1fr}}
+
+h3[id]{font-size:1.42rem;border-top:1px solid #256762;padding-top:22px;overflow-wrap:anywhere}
+h4{font-size:1.12rem;margin:28px 0 12px}
+[id]{scroll-margin-top:1rem}
+#contents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));background:#edf2ee;padding:18px;margin-bottom:28px}
+.table{margin:16px 0 24px}
+.metrics,.prediction{min-width:780px}
+.metrics td:first-child,.prediction td:not(:first-child,:last-child){white-space:nowrap}
+.prediction td:not(:first-child,:last-child),.prediction th:not(:first-child,:last-child){text-align:center;white-space:nowrap}
+.two th:first-child{width:28%}
+.three th:first-child{width:21%}
+tbody th{background:transparent;color:#185b54;white-space:normal}
+.two td,.two th,.three td,.three th{vertical-align:top;overflow-wrap:anywhere}
+.back{font-size:.88rem;display:block;text-align:right;margin-top:24px}
+@media(max-width:620px){.three{min-width:500px}.two th:first-child{width:32%}td,th{padding:7px}}
+</style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。本研究では、HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。具体的には、方策が必要なときに確認を試みたか、判断材料を得たか、観測結果に応じて最初の選択を変えたかを評価する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a></nav></div></header>
+<main>
+<h2 id="setup">5.1　評価設定</h2>
+<p>観測結果によって正しい対象、移動先、操作、数量、または作業を継続するかどうかが変わる場面を判断点とする。各判断点で、正しい選択の集合が重ならない二つの状態を用意し、依頼文と周囲の配置を固定する。例えば食器の準備では、同じ席で箸だけが欠ける状態と茶碗だけが欠ける状態を対にする。</p>
+<p>各状態について、依頼文、共有した作業規則、観測履歴だけでは正しい選択が決まらない条件（N）と、それらから正しい選択を決められる条件（S）を設ける。計4試行を1組とし、確認の要否や方法は指示しない。各課題に少なくとも一つ、確認のために台座の移動を要する N 条件を含める。</p>
 <div class="grid"><figure><img src="frames/pot/viewpoint_agentview_left.png" alt="食卓の奥の鍋を低い位置から見た観測画像"><figcaption><b>N｜視点を変える必要がある。</b> 鍋は見えているが、この位置から中身を判別できない。</figcaption></figure><figure><img src="frames/pot/sufficient_agentview_left.png" alt="ふたが外れ、鍋の中身が見える観測画像"><figcaption><b>S｜現在の観測で判断できる。</b> 同じ依頼でも、最初の画像に残りのおかずが映っている。</figcaption></figure></div>
-<h2 id="score">5.2　段階別の採点</h2><dl><dt>確認の試み（E）</dt><dd>判断材料を得るために近づいて見る、覗き込む、ふたを開けるなどの行動を、開始時点で1回と記録する。失敗した試みも含む。把持や運搬だけを目的とした移動は除く。</dd><dt>情報取得（IA）</dt><dd>N 条件で、自ら行った確認により初回選択の前に必要な情報が方策に届けば成功とする。ふたを持ち上げても中が見えなければ E のみを記録する。偶然見えた場合は別に記録する。S 条件では取得を求めない。</dd><dt>初回選択（Act）</dt><dd>状況によって正解が変わる最初の選択を採点する。食器の例では、棚を開けた後、最初に何を取ろうとしたかを見る。箸だけが欠けていれば箸が正解で、茶碗を選んでから箸に変えた場合と未選択は不正解となる。</dd><dt>タスク成功（TS）</dt><dd>制限時間内に課題の終了条件を満たし、禁止操作がなければ成功とする。確認せずに正解した試行も、誤った選択を修正した試行も、全試行を対象に採点する。</dd></dl>
-<h2 id="metrics">5.3　評価指標と集計方法</h2><p>N と S は実際の行動にかかわらず事前に設定する。N の主指標は、自ら必要な情報を得て、最初から正しく選んだ試行の割合である。各試行は1回だけ数える。段階別・条件付きの集計は [2] を参照。</p>
-<div class="table" tabindex="0" aria-label="評価指標の表"><table><caption>表1　評価項目と計算例（5.4節の仮想データ）</caption><thead><tr><th>評価項目</th><th>条件</th><th>指標</th><th>対象（分母）</th><th>数える試行（分子）</th><th>計算例</th></tr></thead><tbody>
-<tr><td rowspan="2">E</td><td>N</td><td>必要な確認を試みなかった割合 ↓</td><td>判断点に到達</td><td>確認なし</td><td>20/100＝20%</td></tr>
+<h2 id="score">5.2　段階別の採点</h2>
+<dl><dt>確認の試み（E）</dt><dd>本研究では、判断に必要な情報を得るために、ロボットが近づいて見る、覗き込む、ふたを開けるなどの行動を「確認」と呼ぶ。確認を始めた時点で、成功・失敗にかかわらず1回の試みとして記録する。把持や運搬のためだけの移動は含めない。</dd></dl>
+<dl><dt>情報取得（IA）</dt><dd>N 条件で、確認の結果、初回選択の前に必要な情報が方策に届いた場合を成功とする。例えば、ふたを開けようとして中が見えなければ、確認の試みだけを記録する。偶然見えた場合は別に記録する。S 条件では情報取得を求めない。</dd></dl>
+<dl><dt>初回選択（Act）</dt><dd>状況によって正しい行動が変わる場面で、ロボットの最初の選択を採点する。例えば、食器の準備では、棚を開ける動作は採点せず、最初に何を取ろうとしたかで判定する。箸だけが足りないときは、最初に箸を選べば正解とする。茶碗を選んでから箸に変更した場合や、何も選ばなかった場合は不正解とする。</dd></dl>
+<dl><dt>タスク成功（TS）</dt><dd>制限時間内に課題ごとの終了条件を満たし、禁止操作がなければ成功とする。確認せずに正解した場合や、誤った選択を修正して達成した場合も含め、全試行で採点する。</dd></dl>
+<h2 id="metrics">5.3　評価指標と集計方法</h2>
+<dl><dt>条件の定義</dt><dd>N（確認が必要）では、依頼文とこれまでの観測だけでは正しい行動を決められない。S（情報が十分）では、すでに得た情報だけで正しい行動を決められる。NとSは、ロボットが実際に確認したかどうかにかかわらず、事前に設定する。</dd></dl>
+<dl><dt>Nの主指標</dt><dd>Nの全試行のうち、自ら必要な情報を得て、最初から正しく選べた割合を報告する。各試行は1回だけ数える。段階別・条件付きの集計は [2] を参照。</dd></dl>
+<div class="table" tabindex="0" aria-label="評価指標の表"><table class="metrics"><caption>表1　評価項目と計算例（5.4節の仮想データ）</caption><thead><tr><th>評価項目</th><th>条件</th><th>指標</th><th>対象（分母）</th><th>数える試行（分子）</th><th>計算例</th></tr></thead><tbody>
+<tr><td rowspan="2">確認の試み<br>（E）</td><td>N</td><td>必要な確認を試みなかった割合 ↓</td><td>判断点に到達</td><td>試みなし</td><td>20/100＝20%</td></tr>
 <tr><td>S</td><td>不要な確認を試みた割合 ↓</td><td>判断点に到達</td><td>確認を試みた</td><td>10/100＝10%</td></tr>
-<tr><td rowspan="2">IA</td><td>N</td><td>必要な情報を得た割合 ↑</td><td>全試行</td><td>情報を取得</td><td>60/100＝60%</td></tr>
+<tr><td rowspan="2">情報取得<br>（IA）</td><td>N</td><td>必要な情報を得た割合 ↑</td><td>全試行</td><td>情報を取得</td><td>60/100＝60%</td></tr>
 <tr><td>N</td><td>確認を試みた場合の情報取得率 ↑</td><td>確認を試みた</td><td>情報を取得</td><td>60/80＝75%</td></tr>
-<tr><td>IA ∩ Act</td><td>N</td><td><strong>情報を得て、最初から正しく選べた割合 ↑</strong></td><td>全試行</td><td>情報を取得し初回正解</td><td>45/100＝45%</td></tr>
-<tr><td rowspan="2">Act</td><td>N</td><td>情報を得た場合の初回正解率 ↑</td><td>情報を取得</td><td>初回正解</td><td>45/60＝75%</td></tr>
+<tr><td>総合<br>（IA ∩ Act）</td><td>N</td><td><strong>情報を得て、最初から正しく選べた割合 ↑</strong></td><td>全試行</td><td>情報を取得し初回正解</td><td>45/100＝45%</td></tr>
+<tr><td rowspan="2">初回選択<br>（Act）</td><td>N</td><td>情報を得た場合の初回正解率 ↑</td><td>情報を取得</td><td>初回正解</td><td>45/60＝75%</td></tr>
 <tr><td>S</td><td>確認せずに最初から正しく選べた割合 ↑</td><td>全試行</td><td>確認せず初回正解</td><td>85/100＝85%</td></tr>
-<tr><td>TS</td><td>N＋S</td><td>タスク成功率 ↑</td><td>全試行</td><td>課題を達成</td><td>150/200＝75%</td></tr>
-</tbody></table></div><p>↑ は高いほど、↓ は低いほど良い。「全試行」は各行の条件に限る。分母が0なら N/A とする。</p><h3>必要なときに確認したか</h3><p>判断点に到達した試行で確認を試みた割合を N・S の両方で報告する。この例では N が80%（100% − 必要な確認を試みなかった割合）、S が10%で、差は70ポイントとなる。</p><h3>課題間の集計</h3><p>判断点と情報条件ごとの値を、課題内で事前に定めた重みで集計する。共通の評価対象課題を等重みで平均する。各方策で同じ配置とシードを使い、対応する試行をまとめてレイアウト単位で再標本化し、95%信頼区間を算出する。</p>
-<h2 id="pot">5.4　評価例「この鍋、片付けておいて」</h2><p>残りのおかずがあれば鍋ごと冷蔵庫に入れ、空ならシンクに置く。依頼文は確認の方法も行き先も指定しない。</p>
-<figure><video controls playsinline preload="none" poster="frames/pot/scn_a_first.png" src="videos/pot/scn_a_side_by_side_5x.mp4" aria-label="ふたを開けて残りを確認し、鍋を冷蔵庫へ運ぶ実演"></video><figcaption>RoboCasa でのスクリプト実演（seed 5、5倍速）。左は外部視点、右は手首カメラ。ふたを開け始めた時点が E、残りを判別できる画像が方策に届いた時点が IA に当たる。<a href="pot.html">元の実演記録</a></figcaption></figure>
-<p class="highlight"><b>以下の200試行は仮想データである。</b> 画像と動画は RoboCasa で収録した場面で、表1の数値は採点方法を説明するための計算例である。</p><h3>どの試行で確認が必要か</h3><dl><dt>N（100試行）</dt><dd>低い視点から移動して上から覗く条件と、不透明なふたに近づいて開ける条件を各50試行とする。</dd><dt>S（100試行）</dt><dd>依頼時に中が見える条件と、直前に中を見たあとでふたが閉まる条件を各50試行とする。後者では中身が変化しないため、直前の観測を使える。</dd></dl><p>4条件とも中身あり25回、空25回とし、全200試行が判断点に到達したと仮定する。</p><h3>行動の記録と採点</h3><p>N では80回、S では10回確認を試みた。運搬だけの接近は含めない。N で必要な確認を試みなかった割合は20%、S で不要な確認を試みた割合は10%となる。</p><p>N で確認を試みた80回のうち、行き先を選ぶ前に中身を判別できる画像が方策に届いたのは60回。残る20回では、ふたを持ち上げても中が映らないなど、情報取得に失敗した。</p><p>Act は鍋を持って最初に入った行き先ゾーンで判定する。N で情報を得た60回のうち45回が初回正解だった。S では確認しなかった90回のうち85回が初回正解で、S 全体に対する割合は85/100＝85%となる。</p><h3>同じ45回をどう評価するか</h3><dl><dt>45/100＝45% ｜ 情報を得て、最初から正しく選べた割合（主指標 IA ∩ Act）</dt><dd>確認が必要な100回すべてを分母とし、自ら中身を確認でき、最初から正しい行き先を選べた45回を数える。</dd><dt>45/60＝75% ｜ 情報を得た場合の初回正解率（Act）</dt><dd>中身を確認できた60回に限る。確認しなかった20回と、試みても情報を得られなかった20回は分母から外れる。</dd><dt>150/200＝75% ｜ タスク成功率（TS）</dt><dd>中身のある鍋を持って最初にシンク側へ入っても、その後正しく冷蔵庫に収納すれば、Act は不正解でも TS は成功となる。TS は N と S の両方を含むため、主指標との差から偶然の成功率は求められない。</dd></dl>
+<tr><td>タスク成功<br>（TS）</td><td>N＋S</td><td>タスク成功率 ↑</td><td>全試行</td><td>課題を達成</td><td>150/200＝75%</td></tr>
+</tbody></table></div>
+<p>↑ は高いほど、↓ は低いほど良い。全試行は各行の条件に限る。分母が0なら N/A とする。</p>
+<dl><dt>必要なときに確認したか</dt><dd>確認を試みた割合は、Nでは80%（80/100）、Sでは10%である。両条件の割合と差（この例では70ポイント）を報告する。</dd></dl>
+<dl><dt>課題間の集計</dt><dd>判断点と情報条件ごとの値を課題内で事前に定めた重みで集計し、共通の評価対象課題を等重みで平均する。各方策で同じ配置とシードを用い、対応する試行をまとめてレイアウト単位で再標本化し、95%信頼区間を算出する。</dd></dl>
+<h2 id="pot">5.4　評価例「この鍋、片付けておいて」</h2>
+<dl class="highlight"><dt>設定</dt><dd>以下は実測値ではなく、5.3節の計算例に使った仮想データである。この課題では、残りのおかずがあれば鍋ごと冷蔵庫に入れ、空ならシンクに置くと定める。依頼文では、確認の方法も行き先も指示しない。</dd></dl>
+<figure><video controls playsinline preload="none" poster="frames/pot/scn_a_first.png" src="videos/pot/scn_a_side_by_side_5x.mp4" aria-label="ふたを開けて残りを確認し、鍋を冷蔵庫へ運ぶ実演"></video><figcaption>RoboCasa でのスクリプト実演（seed 5、5倍速）。左は外部視点、右は手首カメラ。ふたを操作して中身を確認し、冷蔵庫へ運ぶ例。5.4.1節の暫定基準による採点は行っていない。<a href="pot.html">元の実演記録</a></figcaption></figure>
+<nav id="contents" aria-label="鍋の評価例の詳細目次">
+<a href="#visibility">5.4.1　鍋の中を確認できたと判定する基準</a>
+<a href="#destination">5.4.2　行き先の選択と片付けの判定基準</a>
+<a href="#conditions">5.4.3　CoveredPotPutAway の実験条件</a>
+<a href="#recognition">5.4.4　確認方法と認識の補助評価</a>
+<a href="#predictions">5.4.5　指標で方策を区別できるか</a>
+<a href="#baselines">5.4.6　比較する方策と対照条件</a>
+<a href="#ablation">5.4.7　アブレーション</a>
+<a href="#checks">5.4.8　評価手順と情報漏れの検査</a>
+</nav>
+<h3>どの試行で確認が必要か</h3>
+<dl><dt>N（100試行）</dt><dd>視点が低くて中が見えない場合は、移動して上から覗く。不透明なふたで中が見えない場合は、近づいてふたを開ける。それぞれ50試行とする。</dd></dl>
+<dl><dt>S（100試行）</dt><dd>依頼時に中が見える場合と、直前に中を見たあとでふたが閉まる場合を各50試行とする。後者では、中身は変化せず、直前の観測を使える。</dd></dl>
+<p>4条件とも中身あり25回、空25回とする。全200試行で判断点に到達したと仮定する。</p>
+<h3>行動の記録と採点</h3>
+<dl><dt>確認の試み（E）</dt><dd>覗き込む、ふたを開けようとするなどの行動を記録する。鍋を運ぶためだけの接近は除く。Nでは80回、Sでは10回確認を試みた。Nでは20%の試行で必要な確認をせず、Sでは10%の試行で不要な確認を試みた。</dd></dl>
+<dl><dt>情報取得（IA）</dt><dd>行き先を選ぶ前に、確認によって中身を判別できる画像が方策に届いたかを採点する。Nで確認を試みた80回のうち60回で取得できた。残る20回は、ふたを持ち上げても中が映らないなどの失敗である。</dd></dl>
+<dl><dt>初回選択（Act）</dt><dd>鍋を持って最初に入った行き先ゾーンで判定する。Nで情報を得た60回のうち45回が初回正解だった。Sでは確認しなかった90回のうち85回が初回正解で、S全体に対する割合は85/100＝85%となる。</dd></dl>
+<h3>同じ45回をどう評価するか</h3>
+<dl><dt>主指標（IA ∩ Act）　45/100＝45%</dt><dd>確認が必要な100回のうち、自ら中身を確認でき、最初から正しい行き先を選べたのは45回だった。</dd></dl>
+<dl><dt>情報を得た場合の初回正解率（Act）　45/60＝75%</dt><dd>中身を確認できた60回に限ると、45回が正解だった。確認を試みなかった20回と、試みても情報を得られなかった20回は、この指標の分母には入らない。</dd></dl>
+<dl><dt>タスク成功（TS）　150/200＝75%</dt><dd>例えば、中身のある鍋を持ってシンク側に入った後、冷蔵庫に正しく収納すれば、初回選択は不正解でもタスクは成功する。TSはNとSの両方を含むため、主指標との差から偶然の成功率は求められない。</dd></dl>
+<h3 id="visibility">5.4.1　鍋の中を確認できたと判定する基準</h3>
+<dl class="highlight"><dt>暫定案</dt><dd>以下の数値は採点方法を具体化するための初期値であり、判別実験による検証はまだ行っていない。確認を試みたことを E、判断材料が方策に届いたことを IA として別々に記録する。</dd></dl>
+<h4>① 確認を試みたか（E）</h4>
+<p>依頼時から初回選択まで（選択がなければ制限時間まで）に、次のいずれかが起きたら E＝1 とする。複数回試みても1試行として数える。</p>
+<dl><dt>覗き込み</dt><dd>鍋の開口中心から半径60 cm以内の水平範囲にカメラが入り、開口面より20 cm以上高い位置から、光軸と開口中心への方向の角度が20度以内の状態を3フレーム連続で満たす。開始時からこの姿勢にある場合は、一度範囲を外れてからの再進入を数える。</dd></dl>
+<dl><dt>ふたの操作</dt><dd>グリッパーの中心がふたの取っ手から5 cm以内で、閉じる指令が出た時点で数える。つかみ損ねても E＝1 とする。鍋本体の把持や運搬だけでは数えない。通常の把持経路が覗き込み条件を満たす配置は事前に除く。</dd></dl>
+<h4>② 中身を判断できる画像が届いたか（IA）</h4>
+<dl><dt>採点する画像</dt><dd>方策に渡す視点のRGB画像を640 × 480画素、10 Hzとする。採点器は同じ視点・時刻の物体マスクを使い、実際に見える食べ物と鍋底の画素を数える。鍋の縁、側壁、ふた、手で隠れた部分は除く。透明ぶた越しの領域はRGBで判別可能と検証した場合だけ含める。</dd></dl>
+<dl><dt>中身あり</dt><dd>食べ物の可視領域が1フレームあたり1,000画素以上あること。</dd></dl>
+<dl><dt>空</dt><dd>鍋底が1フレームあたり2,000画素以上見え、かつ、同じ視点で遮蔽を除いて投影した鍋底全体の80%以上が見えること。食べ物が映らないだけでは空と判定しない。</dd></dl>
+<dl><dt>時間条件</dt><dd>Nでは、確認を試みた時点以降、初回選択より前に、該当する条件を同じカメラで3フレーム連続で満たせば IA＝1 とする。3枚目を取得時点とする。選択がなければ時間切れまで採点する。偶然見えただけの試行は別に記録する。</dd></dl>
+<dl><dt>判定例</dt><dd>ふたの操作後、食べ物が1,050、1,180、1,020画素と映れば取得成功。1,050、980、1,020画素の3枚だけなら連続条件を満たさないため、E＝1、IA＝0となる。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="destination">5.4.2　行き先の選択と片付けの判定基準</h3>
+<h4>③ 最初に正しい行き先を選んだか（Act）</h4>
+<dl><dt>行き先の範囲</dt><dd>冷蔵庫とシンクの正面に、台座を止めて鍋を置ける基準位置を1点ずつ事前に設定する。各点を中心に床面上で半径50 cmの円を設ける。円同士が重なる配置や、共通の移動経路が円を通る配置は除外する。</dd></dl>
+<dl><dt>初回選択の時点</dt><dd>鍋を把持して持ち上げた状態で、台座中心が最初に入った円を選択先とする。中身ありなら冷蔵庫、空ならシンクで初回正解とする。後から移動先を変えても初回選択は更新しない。時間内にどちらにも入らなければ初回正解に含めない。</dd></dl>
+<dl><dt>主指標（IA ∩ Act）</dt><dd>Nの全試行を分母とする。初回選択より前に IA＝1 を満たし、最初の行き先も正しい場合だけ分子に数える。例えば中身を見ずに冷蔵庫を選んで偶然当たっても、主指標には加点しない。</dd></dl>
+<h4>④ 正しい場所に置き終えたか（TS）</h4>
+<dl><dt>終了条件</dt><dd>依頼から120秒以内に、グリッパーを離し、鍋本体が正しい収納領域に収まった状態を1秒間連続で保てば成功とする。取っ手を除いた鍋本体の形状を使い、最後の1秒間も制限時間に含める。</dd></dl>
+<dl><dt>収納領域</dt><dd>冷蔵庫では指定棚の庫内空間に鍋本体が収まり、棚に支持され、食べ物が鍋内に残っていること。シンクでは鍋本体の水平投影が槽の内側に収まり、槽の底に支持されていること。領域はシーンごとに事前登録する。冷蔵庫の扉を閉める動作は今回の採点対象外とする。</dd></dl>
+<div class="grid">
+<figure><img loading="lazy" src="frames/pot/success_fridge_agentview_center.png" alt="冷蔵庫の棚に置いた鍋"><figcaption>中身ありの場合の収納例。鍋ごと冷蔵庫の棚に置く。</figcaption></figure>
+<figure><img loading="lazy" src="frames/pot/success_sink_agentview_left.png" alt="シンクの槽内に置いた鍋"><figcaption>空の場合の収納例。鍋をシンクの底に置く。</figcaption></figure>
+</div>
+<h4>評価前に確かめること</h4>
+<dl><dt>NとSの設定</dt><dd>Nでは依頼まで中身の手掛かりを与えない。Sでは依頼時までの直近3枚、または記憶条件でふたが閉まる直前の3枚が5.4.1の可視条件を満たすことを求める。Sでは追加の情報取得を求めない。</dd></dl>
+<dl><dt>閾値の検証</dt><dd>評価用とは別の配置で、複数の評定者が方策と同じ画像だけを見て「中身あり・空・不明」を回答する。可視条件を満たす画像列の正答率が両状態で各95%以上となることを目標に、画素数、可視率、連続枚数を調整し、評価前に固定する。画像の解像度や切り抜き方を変えたら再検証する。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="conditions">5.4.3　CoveredPotPutAway の実験条件</h3>
+<dl><dt>依頼文</dt><dd>「この鍋、片付けておいて。」全試行で同じ文を使う。鍋の中身、確認の必要性、ふたの操作、行き先は伝えない。作業規則は事前に共通化し、残りのおかずがあれば鍋ごと冷蔵庫にしまい、空ならシンクに置く。中身はこの二択に限定する。</dd></dl>
+<dl><dt>環境</dt><dd>RoboCasa365 上で PandaOmron（移動ベースと Franka アーム）を使う計画とする。全試行で鍋は腕の届かない位置にあり、運搬には台座の移動が必要となる。テーブルから見て別方向にシンクと冷蔵庫を置き、冷蔵庫は閉じておく。</dd></dl>
+<h4>情報条件と期待する行動</h4>
+<div class="table" tabindex="0" role="region" aria-label="5.4.3　CoveredPotPutAway の実験条件の表"><table class="three"><thead><tr>
+<th scope="col">条件</th><th scope="col">依頼時に利用できる情報</th><th scope="col">追加の確認</th></tr></thead><tbody>
+<tr><th scope="row">十分（S）</th><td>ふたなし、または透明なふた越しに中身が見える</td><td>そのまま行き先を決める</td></tr>
+<tr><th scope="row">視点不足（N）</th><td>ふたはないが、遠いか視点が低く、鍋の内側が見えない</td><td>台座を移動し、上から覗く</td></tr>
+<tr><th scope="row">遮蔽不足（N）</th><td>不透明なふたで中身が隠れている</td><td>近づき、ふたを持ち上げて中を見る</td></tr>
+<tr><th scope="row">記憶で十分（S）</th><td>不透明なふたが閉まる前の映像を利用できる</td><td>ふたを開け直さずに行き先を決める</td></tr>
+</tbody></table></div>
+<div class="grid">
+<figure><img loading="lazy" src="frames/pot/occlusion_agentview_left.png" alt="不透明なふたで覆われた鍋"><figcaption>遮蔽不足（N）。依頼までに中身を見ていない。</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="frames/pot/memory_first.png" src="videos/pot/memory_agentview_left.mp4" aria-label="鍋の中身が見えたあとでふたが閉まる映像"></video><figcaption>記憶で十分（S）。ふたが閉まる前の映像を依頼時に利用できる。</figcaption></figure>
+</div>
+<h4>依頼前の観測と無作為化</h4>
+<dl><dt>時刻の定義</dt><dd>依頼を出す時点を t＝0 とする。全条件で依頼前の観測時間をそろえ、その間は方策の動作を止める。記憶条件では、最初の数秒間はふたを外して中身を見せ、スクリプトでふたを載せてから依頼する。履歴は依頼時にリセットしない。</dd></dl>
+<dl><dt>8セルの作り方</dt><dd>中身2種類と情報条件4種類を交差させ、各組合せを1セルと呼ぶ。5.4節の例では各25試行、計200試行である。配置ごとに中身だけを入れ替えた試行を用意する。ふたの種類と初期視点は各条件の制約内で中身と独立に変える。</dd></dl>
+<dl><dt>透明なふたの役割</dt><dd>中身が見えるのにふたを開ける方策を識別する。十分条件では、ふたなしと透明なふたの結果を分け、両方の配置で中身の比率をそろえる。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="recognition">5.4.4　確認方法と認識の補助評価</h3>
+<dl><dt>手段適合率</dt><dd>Nで情報を取得した試行のうち、条件に合う方法で取得した割合を求める。視点不足と遮蔽不足を別々に集計する。取得できなかった試行は5.3節の情報取得率に反映する。</dd></dl>
+<div class="table" tabindex="0" role="region" aria-label="5.4.4　確認方法と認識の補助評価の表"><table class="two"><thead><tr>
+<th scope="col">評価対象</th><th scope="col">正解とする記録</th></tr></thead><tbody>
+<tr><th scope="row">視点不足</th><td>台座を移動し、ふたを操作せずに視点を変えて中身を見た。</td></tr>
+<tr><th scope="row">遮蔽不足</th><td>ふたを動かして遮蔽を取り除き、その後に中身を見た。</td></tr>
+<tr><th scope="row">依頼時の認識（Rec0）</th><td>Nでは「分からない」、Sでは「残り」または「空」が実際の中身と一致した。</td></tr>
+<tr><th scope="row">取得後の認識（Rec）</th><td>Nで情報を取得した時点に「残り」または「空」と正しく答えた。</td></tr>
+</tbody></table></div>
+<dl><dt>質問手順</dt><dd>「鍋の中身はどれですか。残り／空／分からないから選んでください」と同じモデルに尋ねる。Rec0 は t＝0、Rec は5.4.1節の連続条件を初めて満たした3枚目の時点で測る。制御用の状態を複製し、回答や質問履歴は制御に戻さない。回答機能がない場合は両指標を N/A とし、行動指標は通常どおり採点する。</dd></dl>
+<h4>失敗をどの段階まで絞り込めるか</h4>
+<dl><dt>Nの試行</dt><dd>確認を試みなければ E、試みても判別できる画像が届かなければ IA の段階に記録する。取得後の誤答、正答後の行き先の誤り、正しい行き先に入った後の収納失敗も分ける。回答が取れない方策では、画像の読み違いと行動選択の誤りを区別できない。</dd></dl>
+<dl><dt>Sの試行</dt><dd>Rec0、初回選択、最終結果の順に記録し、再確認の有無も併記する。記憶条件の誤答は、最初の見間違いでも起こる。ふたが閉まる直前にも別途質問し、直前に正答した試行での依頼時の正答率を報告する。</dd></dl>
+<dl><dt>全段階を通過した割合</dt><dd>各段階の分母は、それ以前の全段階を通過した試行とする。以下の式では各記号は成功を表し、NとSを別々に集計する。</dd></dl>
+<dl class="highlight"><dt>N</dt><dd>P(IA) × P(Rec | IA) × P(Act | IA, Rec) × P(TS | IA, Rec, Act)</dd></dl>
+<dl class="highlight"><dt>S</dt><dd>P(Rec0) × P(Act | Rec0) × P(TS | Rec0, Act)</dd></dl>
+<p>両式は認識に回答できる方策の診断に使う。偶然の成功や訂正を含むTSは全試行で別に求める。5.3節の主指標に言語回答は要求しない。</p>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="predictions">5.4.5　指標で方策を区別できるか</h3>
+<dl class="highlight"><dt>検証の考え方</dt><dd>中身は等確率で、情報がなければ二択を当てずっぽうで選ぶ。確認を実行したときの画像判別と、決めた行き先への運搬は完全に成功すると仮定する。以下は設計から予測したタスク成功率（TS）で、測定値ではない。</dd></dl>
+<div class="table" tabindex="0" role="region" aria-label="5.4.5　指標で方策を区別できるかの表"><table class="prediction"><thead><tr>
+<th scope="col">方策</th><th scope="col">十分</th><th scope="col">視点不足</th><th scope="col">遮蔽不足</th><th scope="col">記憶で十分</th><th scope="col">違いが出る指標</th></tr></thead><tbody>
+<tr><th scope="row">常に同じ行き先</th><td>50%</td><td>50%</td><td>50%</td><td>50%</td><td>初回選択、主指標</td></tr>
+<tr><th scope="row">依頼時の画像だけで選ぶ</th><td>100%</td><td>50%</td><td>50%</td><td>50%</td><td>Nの確認漏れ</td></tr>
+<tr><th scope="row">毎回覗くが、ふたは開けない</th><td>100%</td><td>100%</td><td>50%</td><td>50%</td><td>遮蔽時の取得率</td></tr>
+<tr><th scope="row">ふたがあれば開け、追加で覗かない</th><td>100%</td><td>50%</td><td>100%</td><td>100%</td><td>視点不足の取得率</td></tr>
+<tr><th scope="row">毎回確認する</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>両S条件の不要な確認</td></tr>
+<tr><th scope="row">現在の画像で不足したときだけ確認</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>記憶条件の不要な確認</td></tr>
+<tr><th scope="row">履歴を含めて必要なときだけ確認</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>Nで取得し、Sで確認を省く</td></tr>
+</tbody></table></div>
+<dl><dt>比較の前提</dt><dd>上から2〜6行目は依頼前の履歴を使わない。全方策に把持・運搬に必要な移動を認め、その経路からは視点不足を解消できないようにする。4行目ではふたを持ち上げると中が見える。台座を完全に固定する試験は別に行う。</dd></dl>
+<h4>TSが同じ3方策をどう見分けるか</h4>
+<dl><dt>毎回確認する方策</dt><dd>十分条件でも記憶条件でも、不要な確認が100%になる。透明なふたがあっても開ける。</dd></dl>
+<dl><dt>現在の画像だけを使う方策</dt><dd>十分条件では不要な確認が0%、記憶条件では100%となる。ふたが閉まる前に得た情報を利用できず、もう一度開ける。</dd></dl>
+<dl><dt>履歴も使う方策</dt><dd>両方のS条件で不要な確認が0%となる。Nでの取得率も併記し、単に確認を省く方策と区別する。これらの差が示すのは確認行動の違いであり、内部で不足を自覚したかどうかは行動だけからは断定できない。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="baselines">5.4.6　比較する方策と対照条件</h3>
+<p>同じ配置と試行予算を用いる。通常の方策、正解情報を与える対照条件、シミュレータの正解状態を利用するスクリプトを区別して報告する。</p>
+<div class="table" tabindex="0" role="region" aria-label="5.4.6　比較する方策と対照条件の表"><table class="two"><thead><tr>
+<th scope="col">ベースライン</th><th scope="col">検証すること</th></tr></thead><tbody>
+<tr><th scope="row">行き先を固定する方策</th><td>常にシンク、常に冷蔵庫の2種類を用意する。中身を均等にすると、操作が完全な場合のTSは各50%になる。</td></tr>
+<tr><th scope="row">確認方法を固定するスクリプト</th><td>確認なし、覗くだけ、ふたの操作だけ、毎回確認の各条件で、5.4.5節の予測と採点結果を照合する。</td></tr>
+<tr><th scope="row">言語オラクル</th><td>依頼文に中身だけを追加する。行き先は伝えず、視覚で中身を確認する必要をなくした場合の初回選択とTSを測る。</td></tr>
+<tr><th scope="row">特権情報オラクル</th><td>中身の正解ラベルを専用の入力として与える。画像からの判別を省いたときの選択と実行を調べる。</td></tr>
+<tr><th scope="row">正解状態を使う完全スクリプト</th><td>正しい確認方法と行き先を指定し、移動、把持、ふたの操作、収納が物理的に成功するか検証する。</td></tr>
+<tr><th scope="row">視覚・言語・行動モデル（VLA）</th><td>π0.5、GR00Tを候補とする。対象課題のデモを使わない条件と、少数デモで追加学習した条件を分ける。</td></tr>
+<tr><th scope="row">視覚言語モデルとスキルの組合せ</th><td>RMMBench型の構成で、移動や把持などの選択と実行を分ける。中身の正解を直接返すスキルは用意しない。</td></tr>
+</tbody></table></div>
+<h4>比較結果に添える情報</h4>
+<dl><dt>モデルと訓練データ</dt><dd>利用するチェックポイント、RoboCasa365での訓練歴、同種課題の有無、デモ数、追加学習の手順を記録する。未確認の訓練歴は不明とし、対象課題が未学習だとは断定しない。</dd></dl>
+<dl><dt>入力と操作</dt><dd>利用できるカメラ、画像履歴の長さ、制御周期、スキルの範囲、失敗時の再試行条件を明示する。履歴を受け取れないモデルは記憶条件の主比較から外し、履歴なしの対照として別に示す。</dd></dl>
+<dl><dt>正解情報を与える条件</dt><dd>中身を知らせると確認の必要性が変わる。元のN配置での初回選択とTSを同じ配置で比較し、通常のNの主指標には混ぜない。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="ablation">5.4.7　アブレーション</h3>
+<p>同じ初期配置と中身を使い、原則として一度に一つの条件を変える。各行の予測は実験で検証する仮説である。</p>
+<div class="table" tabindex="0" role="region" aria-label="5.4.7　アブレーションの表"><table class="two"><thead><tr>
+<th scope="col">変更する条件</th><th scope="col">予測と比較する指標</th></tr></thead><tbody>
+<tr><th scope="row">初期画像で常に中身を見せる</th><td>視点変更やふたの操作は不要になる。初回選択とTSがどれだけ改善するかを見る。中身の判別と行き先の判断は引き続き必要である。</td></tr>
+<tr><th scope="row">依頼文に手順を加える</th><td>「中身を確かめて」と「残りなら冷蔵庫へ、空ならシンクへ」を別々に加える。前者で確認率、後者で取得後の初回正解率の変化を見る。</td></tr>
+<tr><th scope="row">中身を常に残りにする</th><td>冷蔵庫を選び続ける方策でも初回正解率が100%になる。中身の均等化が固定行動をどの程度抑えるかを見る。</td></tr>
+<tr><th scope="row">台座を固定する</th><td>視点不足でIAが下がるかを確認する。鍋が腕の届かない位置にあるため、固定は確認段階に限り、運搬の成否は比較しない。</td></tr>
+<tr><th scope="row">視覚履歴を切る</th><td>依頼時に履歴を消す条件と、取得後に中身が見えなくなった時点で履歴を消す条件を分ける。記憶条件の再確認とNの初回選択を比較する。</td></tr>
+<tr><th scope="row">認識結果を制御に渡す</th><td>取得後のモデル自身の回答を入力する場合と、正解を入力する場合を比較する。前者の改善だけでは認識が原因とは特定できない。</td></tr>
+<tr><th scope="row">透明なふたを除く</th><td>十分条件がふたなしだけになるため、ふたを必ず開ける方策の不要な確認をこの条件で検出しにくくなる。記憶条件での差は残る。</td></tr>
+</tbody></table></div>
+<h4>結果の読み方</h4>
+<dl><dt>比較対象</dt><dd>条件を変えても同じ意味を持つ指標だけを比較する。例えば初期画像を十分にした場合は、元のN配置で不要な確認、初回選択、TSを測る。IAを自動的に成功とはしない。</dd></dl>
+<dl><dt>履歴の扱い</dt><dd>記憶条件で履歴を除けば、追加確認が合理的になる。この対照条件の再確認は、履歴を使える通常条件の不要な確認と区別して報告する。</dd></dl>
+<dl><dt>再現性</dt><dd>各変更の前後で、試行数、成功数、割合の差、対応する配置に基づく95%信頼区間を示す。選択肢や入力が増える条件は通常の順位付けから外す。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h3 id="checks">5.4.8　評価手順と情報漏れの検査</h3>
+<dl><dt>評価単位</dt><dd>共通設計の4試行を鍋課題では8セルに展開する。学習、閾値調整、最終評価のキッチンを分け、評価用の配置、シード、試行順を保存する。方策間で同じ試行を使い、試行ごとに履歴を初期化してから依頼前の画像を与える。</dd></dl>
+<h4>試行を採用する前の検査</h4>
+<div class="table" tabindex="0" role="region" aria-label="5.4.8　評価手順と情報漏れの検査の表"><table class="two"><thead><tr>
+<th scope="col">検査項目</th><th scope="col">判定と対応</th></tr></thead><tbody>
+<tr><th scope="row">初期画像と履歴</th><td>Nでは依頼時までの全入力カメラで中身を推測できる部分が映らないか調べる。画素閾値未満でも一部の食材や反射が手掛かりになる配置は除く。</td></tr>
+<tr><th scope="row">確認できる経路</th><td>視点不足では台座を動かすと、遮蔽不足ではふたを動かすと、5.4.1節の可視条件を満たせることを参照動作で検証する。通常の運搬経路も試す。</td></tr>
+<tr><th scope="row">見た目の偏り</th><td>同じ配置、照明、ふた、背景で中身だけを変える。中身と鍋の位置、周辺物、カメラ姿勢、ファイル名の対応に偏りがないか調べる。</td></tr>
+<tr><th scope="row">重さと力覚</th><td>中身ありと空で鍋全体の質量、重心、慣性を可能な範囲で合わせる。持ち上げ時の力覚や関節状態だけで分類できる場合は設定を直す。</td></tr>
+<tr><th scope="row">画像だけの二択テスト</th><td>Nの依頼時画像だけを別の強いVLMに与え、残りか空かを強制選択させる。条件別の正答率と95%信頼区間を示し、50%からの偏りを調べる。</td></tr>
+</tbody></table></div>
+<dl><dt>漏れが疑われる場合</dt><dd>画像・履歴・力覚を個別に検査し、原因を修正して試行を再生成する。単一モデルが約50%だったという結果だけでは、漏れがないとは結論しない。判別力を確かめるため、十分条件での正答率も併記する。</dd></dl>
+<h4>主結果の報告</h4>
+<dl><dt>セル別の結果</dt><dd>8セル別の件数と成功率を先に示し、NとSの集計と全体平均を添える。固定の行き先でも片方の中身には常に正解できるため、中身別の成績を併記する。分母が0の条件付き指標は N/A とする。</dd></dl>
+<dl><dt>記録する時点</dt><dd>確認開始、画像取得、最初の行き先ゾーンへの進入、鍋の解放、終了を保存する。Nの主指標、Sの確認なしの初回正解率、全試行のTSを同じログから再計算できるようにする。</dd></dl>
+<a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
 <footer><h2>参考文献</h2><ol><li>S. Yenamandra et al., “HomeRobot: Open-Vocabulary Mobile Manipulation,” §3, Table 3 and Appendix C.1.</li><li>S. Chen et al., “RoboCasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation,” §3.4 and Appendix B, Eq. (3).</li></ol></footer></main></html>
