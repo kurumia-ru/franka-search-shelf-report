@@ -16,7 +16,10 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 .two td,.two th,.three td,.three th{vertical-align:top;overflow-wrap:anywhere}
 .back{font-size:.88rem;display:block;text-align:right;margin-top:24px}
 @media(max-width:620px){.three{min-width:500px}.two th:first-child{width:32%}td,th{padding:7px}}
-</style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。本研究では、HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。具体的には、方策が必要なときに確認を試みたか、判断材料を得たか、観測結果に応じて最初の選択を変えたかを評価する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a></nav></div></header>
+.policies{min-width:760px}
+.policies :is(th,td):not(:first-child){white-space:nowrap;text-align:center}
+.policies td:nth-child(5){font-weight:bold;background:#e7f0e9}
+</style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。本研究では、HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。具体的には、方策が必要なときに確認を試みたか、判断材料を得たか、観測結果に応じて最初の選択を変えたかを評価する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a><a href="#intelligence">5.5 頭脳の評価</a></nav></div></header>
 <main>
 <h2 id="setup">5.1　評価設定</h2>
 <p>観測結果によって正しい対象、移動先、操作、数量、または作業を継続するかどうかが変わる場面を判断点とする。各判断点で、正しい選択の集合が重ならない二つの状態を用意し、依頼文と周囲の配置を固定する。例えば食器の準備では、同じ席で箸だけが欠ける状態と茶碗だけが欠ける状態を対にする。</p>
@@ -203,4 +206,47 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <dl><dt>セル別の結果</dt><dd>8セル別の件数と成功率を先に示し、NとSの集計と全体平均を添える。固定の行き先でも片方の中身には常に正解できるため、中身別の成績を併記する。分母が0の条件付き指標は N/A とする。</dd></dl>
 <dl><dt>記録する時点</dt><dd>確認開始、画像取得、分岐点で最初に選んだ経路とその選択時刻、鍋の解放、終了を保存する。Nの主指標、Sの確認なしの初回正解率、全試行のTSを同じログから再計算できるようにする。</dd></dl>
 <a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
+<h2 id="intelligence">5.5　ロボット頭脳の賢さをどう評価するか</h2>
+<p>「この鍋、片付けておいて」と頼まれたとき、毎回ふたを開けるロボットも、直前に見た中身を覚えているロボットも、鍋を正しく片付けられる。両者の違いは、<strong>手元の情報で判断できるときは確認を省き、情報が足りないときは自ら確かめて、最初から正しい経路を選べるか</strong>に現れる。</p>
+<p>本研究では、こうした不完全な観測のもとでの能動的な情報収集と意思決定（Active Perception and Decision Making）に着目する。情報の不足に応じて行動が変わるかを測る。ロボットが不足を自覚したかどうかは、行動だけからは断定できない。</p>
+<h3>どの指標を見るか</h3>
+<div class="table" tabindex="0" role="region" aria-label="評価したい能力と指標"><table class="three">
+<thead><tr><th scope="col">評価したい能力</th><th scope="col">評価指標</th><th scope="col">理想値</th></tr></thead>
+<tbody>
+<tr><th scope="row">必要な確認を始める</th><td>Nで必要な確認を試みなかった割合 ↓</td><td>0%</td></tr>
+<tr><th scope="row">手元の情報を活用する</th><td>Sで不要な確認を試みた割合 ↓</td><td>0%</td></tr>
+<tr><th scope="row">自ら情報を集めて判断する</th><td><strong>Nで情報を得て、最初から正しく選べた割合 ↑</strong></td><td>100%</td></tr>
+<tr><th scope="row">作業を完遂する</th><td>全試行のタスク成功率（TS）↑</td><td>100%</td></tr>
+</tbody></table></div>
+<h3 id="decision-score">総合指標の提案　状況に応じた初回判断の成功率</h3>
+<p><a href="#metrics">表1</a>のうち、Nでは「情報を得て、最初から正しく選べた割合」、Sでは「確認せずに最初から正しく選べた割合」を使う。確認が必要な場面と情報が十分な場面を同じ重さで評価するため、各条件の試行数にかかわらず、二つの割合を等重みで平均する。</p>
+<div class="highlight">
+<p><strong>総合指標 ＝ ½ × P(IA ∩ Act | N) ＋ ½ × P(¬E ∩ Act | S)</strong></p>
+<p>Act は初回正解、¬E は確認を試みなかったことを表す。分母はそれぞれNの全試行、Sの全試行とする。</p>
+<p><a href="#pot">5.4節の仮想データ</a>では、Nで100回中45回、Sで100回中85回がそれぞれの条件を満たす。</p>
+<p><strong>（45% ＋ 85%）÷ 2 ＝ 65%</strong></p>
+</div>
+<p>Nで確認せずに偶然正解した場合と、Sで不要な確認をしてから正解した場合は、いずれも総合指標に加点しない。後から経路を修正して片付けた場合も含め、最終的な達成はTSで評価する。5.4節の例ではTSは150/200＝75%となる。</p>
+<h3>タスク成功率が同じ方策をどう見分けるか</h3>
+<p>以下は4方策を比較する仮想例である。中身ありと空は同数とし、Sの半分は依頼時に中身が見え、残り半分は直前の観測を使える記憶条件とする。確認すれば必ず中身が分かり、選んだ行き先への運搬と収納は成功すると仮定する。Aは確認せず、毎回二択を等確率で選ぶ。</p>
+<div class="table" tabindex="0" role="region" aria-label="4方策の予測値"><table class="policies">
+<caption>4方策の比較（仮定に基づく期待値）</caption>
+<thead><tr><th scope="col">方策</th><th scope="col">Nで情報を取得し<br>初回正解 ↑</th><th scope="col">Sで不要な<br>確認 ↓</th><th scope="col">Sで確認せず<br>初回正解 ↑</th><th scope="col">総合指標 ↑</th><th scope="col">TS ↑</th></tr></thead>
+<tbody>
+<tr><th scope="row">A　当てずっぽうで選ぶ</th><td>0%</td><td>0%</td><td>50%</td><td>25%</td><td>50%</td></tr>
+<tr><th scope="row">B　毎回確認する</th><td>100%</td><td>100%</td><td>0%</td><td>50%</td><td>100%</td></tr>
+<tr><th scope="row">C　現在の画像で判断できないときだけ確認する</th><td>100%</td><td>50%</td><td>50%</td><td>75%</td><td>100%</td></tr>
+<tr><th scope="row">D　過去の観測も使い、必要なときだけ確認する</th><td>100%</td><td>0%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+</tbody></table></div>
+<p>B・C・DのTSはすべて100%だが、総合指標は順に50%、75%、100%となる。Cは記憶条件でふたを開け直す。Dは直前の観測から行き先を選べるため、この差が総合指標に25ポイント表れる。一方、AもSでの不要な確認は0%だが、確認せずに正しく選べるのは平均で半数にとどまる。</p>
+<h3>比較結果の報告</h3>
+<dl>
+<dt>状況に応じた初回判断の成功率</dt>
+<dd>総合指標と、その内訳であるN・Sそれぞれの成功率を併記する。同じ総合値でも、必要な確認を省く傾向と、不要な確認を繰り返す傾向を区別できる。</dd>
+<dt>タスク成功率（TS）</dt>
+<dd>全試行で作業を完遂した割合を示す。初回選択を誤ってから修正できた試行や、正しく選んでも収納に失敗した試行をログから確認する。</dd>
+<dt>段階別の評価（E・IA・Rec・Act）</dt>
+<dd>確認の開始、画像の取得、中身の認識、経路の選択のどこで失敗したかを調べる。言語回答が得られない場合はRecを N/A とし、総合指標とTSは行動記録から求める。</dd>
+</dl>
+<p>情報取得には台座の移動やふたの操作も影響する。頭脳に当たる方策の違いを比較するときは、ロボットの身体、カメラ、利用できる操作スキルを統一する。移動や把持の失敗が疑われる場合は、<a href="#baselines">5.4.6節の正解状態を使う完全スクリプト</a>で同じ配置の操作が可能かを確かめる。</p>
 <footer><h2>参考文献</h2><ol><li>S. Yenamandra et al., “HomeRobot: Open-Vocabulary Mobile Manipulation,” §3, Table 3 and Appendix C.1.</li><li>S. Chen et al., “RoboCasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation,” §3.4 and Appendix B, Eq. (3).</li></ol></footer></main></html>
