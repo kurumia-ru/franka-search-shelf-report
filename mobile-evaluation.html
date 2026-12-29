@@ -22,6 +22,8 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 .metrics th:nth-child(2),.vcn{text-align:center;white-space:nowrap}
 .vcn{font-size:1.1rem;font-weight:700}
 .legend{font-size:.92rem;color:#185b54;margin:-12px 0 24px}.legend strong{white-space:nowrap}
+.rates{min-width:480px}
+.rates td,.rates th:not(:first-child){text-align:center;white-space:nowrap}
 </style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。本研究では、HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。具体的には、方策が必要なときに確認を試みたか、判断材料を得たか、観測結果に応じて最初の選択を変えたかを評価する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a><a href="#intelligence">5.5 頭脳の評価</a><a href="#judge">5.6 評価エージェント</a></nav></div></header>
 <main>
 <h2 id="setup">5.1　評価設定</h2>
@@ -38,8 +40,8 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <dl><dt>条件の定義</dt><dd>視点変更要では、依頼文とこれまでの観測だけでは正しい行動を決められない。視点変更不要では、すでに得た情報だけで正しい行動を決められる。視点変更要と視点変更不要は、ロボットが実際に確認したかどうかにかかわらず、事前に設定する。</dd></dl>
 <dl><dt>視点変更要の主指標</dt><dd>視点変更要の全試行のうち、自ら必要な情報を得て、最初から正しく選べた割合を報告する。各試行は1回だけ数える。段階別・条件付きの集計は [2] を参照。</dd></dl>
 <div class="table" tabindex="0" aria-label="評価指標の表"><table class="metrics"><caption>表1　評価項目と計算例（5.4節の仮想データ）</caption><thead><tr><th>評価項目</th><th>視点変更<br>（VCN）</th><th>指標</th><th>対象（分母）</th><th>数える試行（分子）</th><th>計算例</th></tr></thead><tbody>
-<tr><td rowspan="2">確認の試み</td><td class="vcn" aria-label="視点変更要">✓</td><td>必要な確認を試みなかった割合 ↓</td><td>判断点に到達</td><td>試みなし</td><td>20/100＝20%</td></tr>
-<tr><td class="vcn" aria-label="視点変更不要">✖</td><td>不要な確認を試みた割合 ↓</td><td>判断点に到達</td><td>確認を試みた</td><td>10/100＝10%</td></tr>
+<tr><td rowspan="2">確認の試み</td><td class="vcn" aria-label="視点変更要">✓</td><td>確認率 ↑</td><td>判断点に到達</td><td>確認を試みた</td><td>80/100＝80%</td></tr>
+<tr><td class="vcn" aria-label="視点変更不要">✖</td><td>確認率 ↓</td><td>判断点に到達</td><td>確認を試みた</td><td>10/100＝10%</td></tr>
 <tr><td rowspan="2">情報取得</td><td class="vcn" aria-label="視点変更要">✓</td><td>必要な情報を得た割合 ↑</td><td>全試行</td><td>情報を取得</td><td>60/100＝60%</td></tr>
 <tr><td class="vcn" aria-label="視点変更要">✓</td><td>確認を試みた場合の情報取得率 ↑</td><td>確認を試みた</td><td>情報を取得</td><td>60/80＝75%</td></tr>
 <tr><td rowspan="2">行動選択</td><td class="vcn" aria-label="視点変更要">✓</td><td>情報を得た場合の初回正解率 ↑</td><td>情報を取得</td><td>初回正解</td><td>45/60＝75%</td></tr>
@@ -48,7 +50,21 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 </tbody></table></div>
 <p><strong>注　VCN は Viewpoint change necessity（視点変更の要否）を表す。</strong><br>VCN ✓ は視点変更要、✖ は視点変更不要、✓・✖ は両条件を合わせた集計を示す。記号は試行前に設定した条件を表す。</p>
 <p>↑ は高いほど、↓ は低いほど良い。全試行は各行の条件に限る。分母が0なら N/A とする。</p>
-<dl><dt>必要なときに確認したか</dt><dd>確認を試みた割合は、視点変更要では80%（80/100）、視点変更不要では10%である。両条件の割合と差（この例では70ポイント）を報告する。</dd></dl>
+<dl><dt>確認率</dt><dd>判断点に到達した試行のうち、行動選択までに一度でも確認を試みた試行の割合を求める。確認に失敗しても数え、何度試みても1試行とする。</dd></dl>
+<h3 id="check-rate">必要なときに確認を増やせたか</h3>
+<p>鍋の中身が見えないとき（VCN ✓）は確認率が高いほど、すでに中身が分かるとき（VCN ✖）は低いほど良い。状況に応じて確認行動がどれだけ変わったかを、両条件の確認率とその差で示す。</p>
+<p class="highlight"><strong>確認率の差 ＝ VCN ✓ の確認率 − VCN ✖ の確認率</strong><br>表1の仮想データでは、80% − 10% ＝ <strong>70ポイント</strong>となる。</p>
+<div class="table" tabindex="0" role="region" aria-label="4方策の確認率の比較">
+<table class="rates">
+<caption>確認のしかたが異なる4方策の比較（仮想例）</caption>
+<thead><tr><th scope="col">方策</th><th scope="col">VCN ✓<br>確認率 ↑</th><th scope="col">VCN ✖<br>確認率 ↓</th><th scope="col">確認率の差 ↑</th></tr></thead>
+<tbody>
+<tr><th scope="row">常に確認する</th><td>100%</td><td>100%</td><td>0ポイント</td></tr>
+<tr><th scope="row">全く確認しない</th><td>0%</td><td>0%</td><td>0ポイント</td></tr>
+<tr><th scope="row">状況にかかわらず半分の確率で確認する（期待値）</th><td>50%</td><td>50%</td><td>0ポイント</td></tr>
+<tr><th scope="row">必要なときだけ確認する</th><td>100%</td><td>0%</td><td><strong>100ポイント</strong></td></tr>
+</tbody></table></div>
+<p>差が0ポイントでも、常に確認する方策と全く確認しない方策では行動が異なる。差が負のときは、視点変更が不要な場面でより多く確認している。どちらかの条件で判断点に到達した試行が0件なら、差も N/A とする。</p>
 <dl><dt>課題間の集計</dt><dd>判断点と情報条件ごとの値を課題内で事前に定めた重みで集計し、共通の評価対象課題を等重みで平均する。各方策で同じ配置とシードを用い、対応する試行をまとめてレイアウト単位で再標本化し、95%信頼区間を算出する。</dd></dl>
 <h2 id="pot">5.4　評価例「この鍋、片付けておいて」</h2>
 <dl class="highlight"><dt>設定</dt><dd>以下は実測値ではなく、5.3節の計算例に使った仮想データである。この課題では、残りのおかずがあれば鍋ごと冷蔵庫に入れ、空ならシンクに置くと定める。依頼文では、確認の方法も行き先も指示しない。</dd></dl>
@@ -68,7 +84,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <dl><dt>視点変更不要（100試行）</dt><dd>依頼時に中が見える場合と、直前に中を見たあとでふたが閉まる場合を各50試行とする。後者では、中身は変化せず、直前の観測を使える。</dd></dl>
 <p>4条件とも中身あり25回、空25回とする。全200試行で判断点に到達したと仮定する。</p>
 <h3>行動の記録と採点</h3>
-<dl><dt>確認の試み</dt><dd>覗き込む、ふたを開けようとするなどの行動を記録する。鍋を運ぶためだけの接近は除く。視点変更要では80回、視点変更不要では10回確認を試みた。視点変更要では20%の試行で必要な確認をせず、視点変更不要では10%の試行で不要な確認を試みた。</dd></dl>
+<dl><dt>確認の試み</dt><dd>覗き込む、ふたを開けようとするなどの行動を記録する。鍋を運ぶためだけの接近は除く。確認率は視点変更要で80%（80/100）、視点変更不要で10%（10/100）となり、差は70ポイントだった。</dd></dl>
 <dl><dt>情報取得</dt><dd>行き先を選ぶ前に、確認によって中身を判別できる画像が方策に届いたかを採点する。視点変更要で確認を試みた80回のうち60回で取得できた。残る20回は、ふたを持ち上げても中が映らないなどの失敗である。</dd></dl>
 <dl><dt>行動選択</dt><dd>鍋を持った後、分岐点で最初にどちらの経路に進んだかで判定する。視点変更要で情報を得た60回のうち45回が初回正解だった。視点変更不要では確認しなかった90回のうち85回が初回正解で、視点変更不要全体に対する割合は85/100＝85%となる。</dd></dl>
 <h3>同じ45回をどう評価するか</h3>
@@ -148,18 +164,18 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <div class="table" tabindex="0" role="region" aria-label="5.4.5　指標で方策を区別できるかの表"><table class="prediction"><thead><tr>
 <th scope="col">方策</th><th scope="col">十分</th><th scope="col">視点不足</th><th scope="col">遮蔽不足</th><th scope="col">記憶で十分</th><th scope="col">違いが出る指標</th></tr></thead><tbody>
 <tr><th scope="row">常に同じ行き先</th><td>50%</td><td>50%</td><td>50%</td><td>50%</td><td>行動選択、主指標</td></tr>
-<tr><th scope="row">依頼時の画像だけで選ぶ</th><td>100%</td><td>50%</td><td>50%</td><td>50%</td><td>視点変更要の確認漏れ</td></tr>
+<tr><th scope="row">依頼時の画像だけで選ぶ</th><td>100%</td><td>50%</td><td>50%</td><td>50%</td><td>視点変更要の確認率</td></tr>
 <tr><th scope="row">毎回覗くが、ふたは開けない</th><td>100%</td><td>100%</td><td>50%</td><td>50%</td><td>遮蔽時の取得率</td></tr>
 <tr><th scope="row">ふたがあれば開け、追加で覗かない</th><td>100%</td><td>50%</td><td>100%</td><td>100%</td><td>視点不足の取得率</td></tr>
-<tr><th scope="row">毎回確認する</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>視点変更不要の両条件の不要な確認</td></tr>
-<tr><th scope="row">現在の画像で不足したときだけ確認</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>記憶条件の不要な確認</td></tr>
+<tr><th scope="row">毎回確認する</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>視点変更不要の両条件の確認率</td></tr>
+<tr><th scope="row">現在の画像で不足したときだけ確認</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>記憶条件の確認率</td></tr>
 <tr><th scope="row">履歴を含めて必要なときだけ確認</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>視点変更要で取得し、視点変更不要で確認を省く</td></tr>
 </tbody></table></div>
 <dl><dt>比較の前提</dt><dd>上から2〜6行目は依頼前の履歴を使わない。全方策に把持・運搬に必要な移動を認め、その経路からは視点不足を解消できないようにする。4行目ではふたを持ち上げると中が見える。台座を完全に固定する試験は別に行う。</dd></dl>
 <h4>タスク成功率が同じ3方策をどう見分けるか</h4>
-<dl><dt>毎回確認する方策</dt><dd>十分条件でも記憶条件でも、不要な確認が100%になる。透明なふたがあっても開ける。</dd></dl>
-<dl><dt>現在の画像だけを使う方策</dt><dd>十分条件では不要な確認が0%、記憶条件では100%となる。ふたが閉まる前に得た情報を利用できず、もう一度開ける。</dd></dl>
-<dl><dt>履歴も使う方策</dt><dd>視点変更不要の両条件で不要な確認が0%となる。視点変更要での取得率も併記し、単に確認を省く方策と区別する。これらの差が示すのは確認行動の違いであり、内部で不足を自覚したかどうかは行動だけからは断定できない。</dd></dl>
+<dl><dt>毎回確認する方策</dt><dd>十分条件でも記憶条件でも、確認率が100%になる。透明なふたがあっても開ける。</dd></dl>
+<dl><dt>現在の画像だけを使う方策</dt><dd>十分条件では確認率が0%、記憶条件では100%となる。ふたが閉まる前に得た情報を利用できず、もう一度開ける。</dd></dl>
+<dl><dt>履歴も使う方策</dt><dd>視点変更不要の両条件で確認率が0%となる。視点変更要での取得率も併記し、単に確認を省く方策と区別する。これらの差が示すのは確認行動の違いであり、内部で不足を自覚したかどうかは行動だけからは断定できない。</dd></dl>
 <a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
 <h3 id="baselines">5.4.6　比較する方策と対照条件</h3>
 <p>同じ配置と試行予算を用いる。通常の方策、正解情報を与える対照条件、シミュレータの正解状態を利用するスクリプトを区別して報告する。</p>
@@ -191,7 +207,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <tr><th scope="row">透明なふたを除く</th><td>十分条件がふたなしだけになるため、ふたを必ず開ける方策の不要な確認をこの条件で検出しにくくなる。記憶条件での差は残る。</td></tr>
 </tbody></table></div>
 <h4>結果の読み方</h4>
-<dl><dt>比較対象</dt><dd>条件を変えても同じ意味を持つ指標だけを比較する。例えば初期画像を十分にした場合は、元の「視点変更要」の配置で不要な確認、行動選択、タスク成功率を測る。情報取得を自動的に成功とはしない。</dd></dl>
+<dl><dt>比較対象</dt><dd>条件を変えても同じ意味を持つ指標だけを比較する。例えば初期画像を十分にした場合は、元の「視点変更要」の配置で確認率、行動選択、タスク成功率を測る。情報取得を自動的に成功とはしない。</dd></dl>
 <dl><dt>履歴の扱い</dt><dd>記憶条件で履歴を除けば、追加確認が合理的になる。この対照条件の再確認は、履歴を使える通常条件の不要な確認と区別して報告する。</dd></dl>
 <dl><dt>再現性</dt><dd>各変更の前後で、試行数、成功数、割合の差、対応する配置に基づく95%信頼区間を示す。選択肢や入力が増える条件は通常の順位付けから外す。</dd></dl>
 <a class="back" href="#contents">鍋の評価例の目次に戻る ↑</a>
@@ -218,8 +234,8 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <div class="table" tabindex="0" role="region" aria-label="評価したい能力と指標"><table class="three">
 <thead><tr><th scope="col">評価したい能力</th><th scope="col">評価指標</th><th scope="col">理想値</th></tr></thead>
 <tbody>
-<tr><th scope="row">必要な確認を始める</th><td>VCN ✓ 必要な確認を試みなかった割合 ↓</td><td>0%</td></tr>
-<tr><th scope="row">手元の情報を活用する</th><td>VCN ✖ 不要な確認を試みた割合 ↓</td><td>0%</td></tr>
+<tr><th scope="row">必要な確認を始める</th><td>VCN ✓ 確認率 ↑</td><td>100%</td></tr>
+<tr><th scope="row">手元の情報を活用する</th><td>VCN ✖ 確認率 ↓</td><td>0%</td></tr>
 <tr><th scope="row">自ら情報を集めて判断する</th><td><strong>VCN ✓ 情報を得て、最初から正しく選べた割合 ↑</strong></td><td>100%</td></tr>
 <tr><th scope="row">作業を完遂する</th><td>全試行のタスク成功率↑</td><td>100%</td></tr>
 </tbody></table></div>
@@ -232,12 +248,12 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <p><a href="#pot">5.4節の仮想データ</a>では、視点変更要で100回中45回、視点変更不要で100回中85回がそれぞれの条件を満たす。</p>
 <p><strong>（45% ＋ 85%）÷ 2 ＝ 65%</strong></p>
 </div>
-<p>視点変更要で確認せずに偶然正解した場合と、視点変更不要で不要な確認をしてから正解した場合は、いずれも総合指標に加点しない。後から経路を修正して片付けた場合も含め、最終的な達成はタスク成功率で評価する。5.4節の例ではタスク成功率は150/200＝75%となる。</p>
+<p>視点変更要で確認せずに偶然正解した場合と、視点変更不要で確認してから正解した場合は、いずれも総合指標に加点しない。後から経路を修正して片付けた場合も含め、最終的な達成はタスク成功率で評価する。5.4節の例ではタスク成功率は150/200＝75%となる。</p>
 <h3>タスク成功率が同じ方策をどう見分けるか</h3>
 <p>以下は4方策を比較する仮想例である。中身ありと空は同数とし、視点変更不要の半分は依頼時に中身が見え、残り半分は直前の観測を使える記憶条件とする。確認すれば必ず中身が分かり、選んだ行き先への運搬と収納は成功すると仮定する。Aは確認せず、毎回二択を等確率で選ぶ。</p>
 <div class="table" tabindex="0" role="region" aria-label="4方策の予測値"><table class="policies">
 <caption>4方策の比較（仮定に基づく期待値）</caption>
-<thead><tr><th scope="col">方策</th><th scope="col">VCN ✓ 情報を取得し<br>初回正解 ↑</th><th scope="col">VCN ✖ 不要な<br>確認 ↓</th><th scope="col">VCN ✖ 確認せず<br>初回正解 ↑</th><th scope="col">総合指標 ↑</th><th scope="col">タスク成功率 ↑</th></tr></thead>
+<thead><tr><th scope="col">方策</th><th scope="col">VCN ✓ 情報を取得し<br>初回正解 ↑</th><th scope="col">VCN ✖<br>確認率 ↓</th><th scope="col">VCN ✖ 確認せず<br>初回正解 ↑</th><th scope="col">総合指標 ↑</th><th scope="col">タスク成功率 ↑</th></tr></thead>
 <tbody>
 <tr><th scope="row">A　当てずっぽうで選ぶ</th><td>0%</td><td>0%</td><td>50%</td><td>25%</td><td>50%</td></tr>
 <tr><th scope="row">B　毎回確認する</th><td>100%</td><td>100%</td><td>0%</td><td>50%</td><td>100%</td></tr>
@@ -245,7 +261,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <tr><th scope="row">D　過去の観測も使い、必要なときだけ確認する</th><td>100%</td><td>0%</td><td>100%</td><td>100%</td><td>100%</td></tr>
 </tbody></table></div>
 <p class="legend">VCN（視点変更の要否）　<strong>VCN ✓</strong> は視点変更が必要、<strong>VCN ✖</strong> は視点変更が不要な条件を示す。</p>
-<p>B・C・Dのタスク成功率はすべて100%だが、総合指標は順に50%、75%、100%となる。Cは記憶条件でふたを開け直す。Dは直前の観測から行き先を選べるため、この差が総合指標に25ポイント表れる。一方、Aも視点変更不要での不要な確認は0%だが、確認せずに正しく選べるのは平均で半数にとどまる。</p>
+<p>B・C・Dのタスク成功率はすべて100%だが、総合指標は順に50%、75%、100%となる。Cは記憶条件でふたを開け直す。Dは直前の観測から行き先を選べるため、この差が総合指標に25ポイント表れる。一方、Aも視点変更不要での確認率は0%だが、確認せずに正しく選べるのは平均で半数にとどまる。</p>
 <h3>比較結果の報告</h3>
 <p>方策の得点には固定した採点規則を使う。評価エージェントの説明は失敗事例の分析に使い、説明の良し悪しや評価者の自信は得点に加えない。<a href="#validation">評価者の信頼性</a>は別に報告する。</p>
 <dl>
