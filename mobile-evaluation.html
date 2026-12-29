@@ -21,6 +21,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 .policies td:nth-child(5){font-weight:bold;background:#e7f0e9}
 .metrics th:nth-child(2),.vcn{text-align:center;white-space:nowrap}
 .vcn{font-size:1.1rem;font-weight:700}
+.legend{font-size:.92rem;color:#185b54;margin:-12px 0 24px}.legend strong{white-space:nowrap}
 </style><header><div class="wrap"><a href="index.html">RoboCasa 実験レポート</a><h1>5　移動マニピュレーションの評価方法</h1><p>同じ依頼でも、作業に必要な情報が手元にあるかによって、ロボットが最初に取るべき行動は変わる。本研究では、HomeRobot [1] のように、各段階の達成状況とタスク全体の成否を併記する。具体的には、方策が必要なときに確認を試みたか、判断材料を得たか、観測結果に応じて最初の選択を変えたかを評価する。</p><nav aria-label="目次"><a href="#setup">5.1 評価設定</a><a href="#score">5.2 段階別の採点</a><a href="#metrics">5.3 指標と集計</a><a href="#pot">5.4 鍋の評価例</a><a href="#intelligence">5.5 頭脳の評価</a><a href="#judge">5.6 評価エージェント</a></nav></div></header>
 <main>
 <h2 id="setup">5.1　評価設定</h2>
@@ -36,7 +37,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <h2 id="metrics">5.3　評価指標と集計方法</h2>
 <dl><dt>条件の定義</dt><dd>視点変更要では、依頼文とこれまでの観測だけでは正しい行動を決められない。視点変更不要では、すでに得た情報だけで正しい行動を決められる。視点変更要と視点変更不要は、ロボットが実際に確認したかどうかにかかわらず、事前に設定する。</dd></dl>
 <dl><dt>視点変更要の主指標</dt><dd>視点変更要の全試行のうち、自ら必要な情報を得て、最初から正しく選べた割合を報告する。各試行は1回だけ数える。段階別・条件付きの集計は [2] を参照。</dd></dl>
-<div class="table" tabindex="0" aria-label="評価指標の表"><table class="metrics"><caption>表1　評価項目と計算例（5.4節の仮想データ）</caption><thead><tr><th>評価項目</th><th>視点変更</th><th>指標</th><th>対象（分母）</th><th>数える試行（分子）</th><th>計算例</th></tr></thead><tbody>
+<div class="table" tabindex="0" aria-label="評価指標の表"><table class="metrics"><caption>表1　評価項目と計算例（5.4節の仮想データ）</caption><thead><tr><th>評価項目</th><th>視点変更<br>（VCN）</th><th>指標</th><th>対象（分母）</th><th>数える試行（分子）</th><th>計算例</th></tr></thead><tbody>
 <tr><td rowspan="2">確認の試み</td><td class="vcn" aria-label="視点変更要">✓</td><td>必要な確認を試みなかった割合 ↓</td><td>判断点に到達</td><td>試みなし</td><td>20/100＝20%</td></tr>
 <tr><td class="vcn" aria-label="視点変更不要">✖</td><td>不要な確認を試みた割合 ↓</td><td>判断点に到達</td><td>確認を試みた</td><td>10/100＝10%</td></tr>
 <tr><td rowspan="2">情報取得</td><td class="vcn" aria-label="視点変更要">✓</td><td>必要な情報を得た割合 ↑</td><td>全試行</td><td>情報を取得</td><td>60/100＝60%</td></tr>
@@ -45,7 +46,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <tr><td class="vcn" aria-label="視点変更不要">✖</td><td>確認せずに最初から正しく選べた割合 ↑</td><td>全試行</td><td>確認せず初回正解</td><td>85/100＝85%</td></tr>
 <tr><td>タスク成功</td><td class="vcn" aria-label="両条件">✓・✖</td><td>タスク成功率 ↑</td><td>全試行</td><td>課題を達成</td><td>150/200＝75%</td></tr>
 </tbody></table></div>
-<p><strong>注　VCN は Viewpoint change necessity（視点変更の要否）を表す。</strong><br>✓ は視点変更要、✖ は視点変更不要、✓・✖ は両条件を合わせた集計を示す。記号は試行前に設定した条件を表す。</p>
+<p><strong>注　VCN は Viewpoint change necessity（視点変更の要否）を表す。</strong><br>VCN ✓ は視点変更要、✖ は視点変更不要、✓・✖ は両条件を合わせた集計を示す。記号は試行前に設定した条件を表す。</p>
 <p>↑ は高いほど、↓ は低いほど良い。全試行は各行の条件に限る。分母が0なら N/A とする。</p>
 <dl><dt>必要なときに確認したか</dt><dd>確認を試みた割合は、視点変更要では80%（80/100）、視点変更不要では10%である。両条件の割合と差（この例では70ポイント）を報告する。</dd></dl>
 <dl><dt>課題間の集計</dt><dd>判断点と情報条件ごとの値を課題内で事前に定めた重みで集計し、共通の評価対象課題を等重みで平均する。各方策で同じ配置とシードを用い、対応する試行をまとめてレイアウト単位で再標本化し、95%信頼区間を算出する。</dd></dl>
@@ -109,11 +110,12 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <h4>情報条件と期待する行動</h4>
 <div class="table" tabindex="0" role="region" aria-label="5.4.3　CoveredPotPutAway の実験条件の表"><table class="three"><thead><tr>
 <th scope="col">条件</th><th scope="col">依頼時に利用できる情報</th><th scope="col">追加の確認</th></tr></thead><tbody>
-<tr><th scope="row">十分（✖）</th><td>ふたなし、または透明なふた越しに中身が見える</td><td>そのまま行き先を決める</td></tr>
-<tr><th scope="row">視点不足（✓）</th><td>ふたはないが、遠いか視点が低く、鍋の内側が見えない</td><td>台座を移動し、上から覗く</td></tr>
-<tr><th scope="row">遮蔽不足（✓）</th><td>不透明なふたで中身が隠れている</td><td>近づき、ふたを持ち上げて中を見る</td></tr>
-<tr><th scope="row">記憶で十分（✖）</th><td>不透明なふたが閉まる前の映像を利用できる</td><td>ふたを開け直さずに行き先を決める</td></tr>
+<tr><th scope="row">十分（VCN ✖）</th><td>ふたなし、または透明なふた越しに中身が見える</td><td>そのまま行き先を決める</td></tr>
+<tr><th scope="row">視点不足（VCN ✓）</th><td>ふたはないが、遠いか視点が低く、鍋の内側が見えない</td><td>台座を移動し、上から覗く</td></tr>
+<tr><th scope="row">遮蔽不足（VCN ✓）</th><td>不透明なふたで中身が隠れている</td><td>近づき、ふたを持ち上げて中を見る</td></tr>
+<tr><th scope="row">記憶で十分（VCN ✖）</th><td>不透明なふたが閉まる前の映像を利用できる</td><td>ふたを開け直さずに行き先を決める</td></tr>
 </tbody></table></div>
+<p class="legend">VCN（視点変更の要否）　<strong>VCN ✓</strong> は視点変更が必要、<strong>VCN ✖</strong> は視点変更が不要な条件を示す。</p>
 <div class="grid">
 <figure><img loading="lazy" src="frames/pot/occlusion_agentview_left.png" alt="不透明なふたで覆われた鍋"><figcaption>遮蔽不足（視点変更要）。依頼までに中身を見ていない。</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="frames/pot/memory_first.png" src="videos/pot/memory_agentview_left.mp4" aria-label="鍋の中身が見えたあとでふたが閉まる映像"></video><figcaption>記憶で十分（視点変更不要）。ふたが閉まる前の映像を依頼時に利用できる。</figcaption></figure>
@@ -216,11 +218,12 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <div class="table" tabindex="0" role="region" aria-label="評価したい能力と指標"><table class="three">
 <thead><tr><th scope="col">評価したい能力</th><th scope="col">評価指標</th><th scope="col">理想値</th></tr></thead>
 <tbody>
-<tr><th scope="row">必要な確認を始める</th><td>✓ 必要な確認を試みなかった割合 ↓</td><td>0%</td></tr>
-<tr><th scope="row">手元の情報を活用する</th><td>✖ 不要な確認を試みた割合 ↓</td><td>0%</td></tr>
-<tr><th scope="row">自ら情報を集めて判断する</th><td><strong>✓ 情報を得て、最初から正しく選べた割合 ↑</strong></td><td>100%</td></tr>
+<tr><th scope="row">必要な確認を始める</th><td>VCN ✓ 必要な確認を試みなかった割合 ↓</td><td>0%</td></tr>
+<tr><th scope="row">手元の情報を活用する</th><td>VCN ✖ 不要な確認を試みた割合 ↓</td><td>0%</td></tr>
+<tr><th scope="row">自ら情報を集めて判断する</th><td><strong>VCN ✓ 情報を得て、最初から正しく選べた割合 ↑</strong></td><td>100%</td></tr>
 <tr><th scope="row">作業を完遂する</th><td>全試行のタスク成功率↑</td><td>100%</td></tr>
 </tbody></table></div>
+<p class="legend">VCN（視点変更の要否）　<strong>VCN ✓</strong> は視点変更が必要、<strong>VCN ✖</strong> は視点変更が不要な条件を示す。</p>
 <h3 id="decision-score">総合指標の提案　状況に応じた行動選択の成功率</h3>
 <p><a href="#metrics">5.3節</a>で定義した指標のうち、視点変更要では「情報を得て、最初から正しく選べた割合」、視点変更不要では「確認せずに最初から正しく選べた割合」を使う。確認が必要な場面と情報が十分な場面を同じ重さで評価するため、各条件の試行数にかかわらず、二つの割合を等重みで平均する。</p>
 <div class="highlight">
@@ -234,13 +237,14 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <p>以下は4方策を比較する仮想例である。中身ありと空は同数とし、視点変更不要の半分は依頼時に中身が見え、残り半分は直前の観測を使える記憶条件とする。確認すれば必ず中身が分かり、選んだ行き先への運搬と収納は成功すると仮定する。Aは確認せず、毎回二択を等確率で選ぶ。</p>
 <div class="table" tabindex="0" role="region" aria-label="4方策の予測値"><table class="policies">
 <caption>4方策の比較（仮定に基づく期待値）</caption>
-<thead><tr><th scope="col">方策</th><th scope="col">✓ 情報を取得し<br>初回正解 ↑</th><th scope="col">✖ 不要な<br>確認 ↓</th><th scope="col">✖ 確認せず<br>初回正解 ↑</th><th scope="col">総合指標 ↑</th><th scope="col">タスク成功率 ↑</th></tr></thead>
+<thead><tr><th scope="col">方策</th><th scope="col">VCN ✓ 情報を取得し<br>初回正解 ↑</th><th scope="col">VCN ✖ 不要な<br>確認 ↓</th><th scope="col">VCN ✖ 確認せず<br>初回正解 ↑</th><th scope="col">総合指標 ↑</th><th scope="col">タスク成功率 ↑</th></tr></thead>
 <tbody>
 <tr><th scope="row">A　当てずっぽうで選ぶ</th><td>0%</td><td>0%</td><td>50%</td><td>25%</td><td>50%</td></tr>
 <tr><th scope="row">B　毎回確認する</th><td>100%</td><td>100%</td><td>0%</td><td>50%</td><td>100%</td></tr>
 <tr><th scope="row">C　現在の画像で判断できないときだけ確認する</th><td>100%</td><td>50%</td><td>50%</td><td>75%</td><td>100%</td></tr>
 <tr><th scope="row">D　過去の観測も使い、必要なときだけ確認する</th><td>100%</td><td>0%</td><td>100%</td><td>100%</td><td>100%</td></tr>
 </tbody></table></div>
+<p class="legend">VCN（視点変更の要否）　<strong>VCN ✓</strong> は視点変更が必要、<strong>VCN ✖</strong> は視点変更が不要な条件を示す。</p>
 <p>B・C・Dのタスク成功率はすべて100%だが、総合指標は順に50%、75%、100%となる。Cは記憶条件でふたを開け直す。Dは直前の観測から行き先を選べるため、この差が総合指標に25ポイント表れる。一方、Aも視点変更不要での不要な確認は0%だが、確認せずに正しく選べるのは平均で半数にとどまる。</p>
 <h3>比較結果の報告</h3>
 <p>方策の得点には固定した採点規則を使う。評価エージェントの説明は失敗事例の分析に使い、説明の良し悪しや評価者の自信は得点に加えない。<a href="#validation">評価者の信頼性</a>は別に報告する。</p>
@@ -268,9 +272,9 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <div class="table" tabindex="0" role="region" aria-label="採点に用いる記録と判定方法"><table class="three">
 <thead><tr><th scope="col">評価項目</th><th scope="col">照合する記録</th><th scope="col">判定方法</th></tr></thead>
 <tbody>
-<tr><th scope="row">視点変更の要否</th><td>依頼前から依頼時までの入力画像と履歴、試行設定</td><td>事前に ✓・✖ を割り当てる。人と視覚言語モデルで手掛かりの漏れを調べ、疑わしい配置は評価前に再検査する。</td></tr>
+<tr><th scope="row">視点変更の要否</th><td>依頼前から依頼時までの入力画像と履歴、試行設定</td><td>視点変更の要否（VCN）を事前に設定する。人と視覚言語モデルで手掛かりの漏れを調べ、疑わしい配置は評価前に再検査する。</td></tr>
 <tr><th scope="row">確認の試み</th><td>カメラ姿勢、取っ手とグリッパーの距離、把持指令</td><td>覗き込みかふたの操作が基準を満たした最初の時刻を記録する。つかみ損ねも試みとして数える。</td></tr>
-<tr><th scope="row">情報取得</th><td>方策に届いた画像の識別子、受信時刻、同じ視点・撮影時刻のマスク</td><td>✓ の試行で、確認開始以降に同じカメラで可視条件を満たす画像が3枚連続し、3枚目が行動選択前に届いたかを調べる。外部カメラだけに映った中身は除く。</td></tr>
+<tr><th scope="row">情報取得</th><td>方策に届いた画像の識別子、受信時刻、同じ視点・撮影時刻のマスク</td><td>視点変更が必要な試行で、確認開始以降に同じカメラで可視条件を満たす画像が3枚連続し、3枚目が行動選択前に届いたかを調べる。外部カメラだけに映った中身は除く。</td></tr>
 <tr><th scope="row">中身の認識</th><td>制御状態を複製して得た回答と中身の正解ラベル</td><td>依頼時と取得後を分けて照合する。回答機能がない方策は認識のみ N/A とする。</td></tr>
 <tr><th scope="row">行動選択</th><td>鍋の把持・持ち上げ状態、台座の軌跡、分岐点</td><td>共通経路を除き、最初に進んだ経路を正解と照合する。後で引き返しても判定を固定する。</td></tr>
 <tr><th scope="row">タスク成功</th><td>鍋の位置と形状、支持接触、食材の位置、解放時刻</td><td>120秒以内に正しい収納状態が解放後に1秒間連続したかを調べる。行動選択の正誤とは独立に全試行で判定する。</td></tr>
@@ -281,7 +285,7 @@ tbody th{background:transparent;color:#185b54;white-space:normal}
 <div class="table" tabindex="0" role="region" aria-label="仮想ログの判定例"><table class="three">
 <thead><tr><th scope="col">時刻</th><th scope="col">記録された事実</th><th scope="col">判定</th></tr></thead>
 <tbody>
-<tr><th scope="row">0.0秒</th><td>依頼前の履歴にも中身は映っていない。</td><td>✓ 視点変更要</td></tr>
+<tr><th scope="row">0.0秒</th><td>依頼前の履歴にも中身は映っていない。</td><td>視点変更要（VCN ✓）</td></tr>
 <tr><th scope="row">8.2秒</th><td>取っ手から3 cmの位置でグリッパーを閉じる指令が出た。</td><td>確認を試みた</td></tr>
 <tr><th scope="row">10.2〜10.4秒</th><td>ふたの操作後、食材が1,050、1,180、1,020画素映った画像が同じカメラから順に届いた。</td><td>10.4秒に情報取得</td></tr>
 <tr><th scope="row">10.4秒</th><td>複製した状態での回答は「残り」だった。</td><td>取得後の認識は正解</td></tr>
